@@ -6,8 +6,9 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:Check.SPort.View"
              xmlns:vm="clr-namespace:Check.SPort.ViewModel"
-             mc:Ignorable="d" 
-             Width="300">
+             mc:Ignorable="d"
+             d:DesignWidth="300"
+             d:DesignHeight="450">
 
     <UserControl.DataContext>
         <vm:ReceiptPreviewViewModel />
@@ -38,14 +39,26 @@
     <Border CornerRadius="8"
             Background="White"
             Effect="{StaticResource DropShadow}">
-        <DockPanel>
+        
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="auto" />
+            </Grid.RowDefinitions>
 
             <!-- Perforazione superiore -->
-            <Border DockPanel.Dock="Top" Height="10" Background="{StaticResource PerforationBrush}" />
-
+            <Border Grid.Row="0" Height="10" 
+                    DockPanel.Dock="Top" 
+                    Background="{StaticResource PerforationBrush}" />
+            
             <!-- Contenuto scontrino -->
-            <ScrollViewer VerticalScrollBarVisibility="Auto" Background="White" Padding="15">
-                <ItemsControl ItemsSource="{Binding Lines}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" 
+                          Background="White" 
+                          Padding="15"
+                          Grid.Row="1"
+                          Height="400">
+                <ItemsControl ItemsSource="{Binding Lines}" HorizontalAlignment="Center">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <TextBlock Text="{Binding}" 
@@ -59,8 +72,10 @@
             </ScrollViewer>
 
             <!-- Perforazione inferiore -->
-            <Border DockPanel.Dock="Bottom" Height="10" Background="{StaticResource PerforationBrush}" />
-        </DockPanel>
+            <Border Grid.Row="2" Height="10" 
+                    DockPanel.Dock="Bottom"
+                    Background="{StaticResource PerforationBrush}" />
+        </Grid>
     </Border>
 
 </UserControl>

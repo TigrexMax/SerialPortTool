@@ -13,7 +13,7 @@ namespace Check.SPort.ViewModel
 
         public ReceiptPreviewViewModel()
         {
-            // Mock: sumulazione dati
+            // Mock: simulazione dati
             var articoli = new[]
             {
                 new { Nome = "Pane casereccio", Prezzo = 2.50m, Iva = "74" },
