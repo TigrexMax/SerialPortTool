@@ -1,10 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Linq;
+﻿using System.ComponentModel;
 using System.Runtime.CompilerServices;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Check.SPort.Models
 {
@@ -22,7 +17,7 @@ namespace Check.SPort.Models
         {
             if (this != null)
             {
-                IpAddress = "192.168.1.15";
+                IpAddress = "192.168.1.9";
                 Port = 9100;
             }
         }
