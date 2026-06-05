@@ -33,7 +33,11 @@
             <DataTemplate DataType="{x:Type vm:ComunicazioneViewModel}">
                 <view:ComunicazioneView />
             </DataTemplate>
-            
+
+            <DataTemplate DataType="{x:Type vm:ReceiptPreviewViewModel}">
+                <view:ReceiptPreviewControl />
+            </DataTemplate>
+
         </ResourceDictionary>
 
     </Application.Resources>

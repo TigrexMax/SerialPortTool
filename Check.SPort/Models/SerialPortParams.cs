@@ -5,17 +5,15 @@ using System.ComponentModel;
 using System.IO.Ports;
 using System.Linq;
 using System.Runtime.CompilerServices;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Check.SPort.Models
 {
     public class SerialPortParams : INotifyPropertyChanged
     {
-        private int _baudRate = 19200;
-        private Parity _parity = Parity.Odd;
+        private int _baudRate = 9600;
+        private Parity _parity = Parity.None;
         private StopBits _stopBits = StopBits.One;
-        private int _dataBits = 7;
+        private int _dataBits = 8;
         private string _portName = string.Empty;
         private Handshake _handshakeProp = Handshake.None;
         private bool _dtr = false;
@@ -124,7 +122,7 @@ namespace Check.SPort.Models
         #endregion Liste_Dati
 
         #region Metodi
-        private static List<int> ComboBoxBaudRate() => [ 9600, 19200, 38400, 59600];
+        private static List<int> ComboBoxBaudRate() => [9600, 19200, 38400, 59600];
         private static List<Parity> ComboBoxParity() => [.. Enum.GetValues(typeof(Parity)).Cast<Parity>()];
         private static List<StopBits> ComboBoxStopBits() => [.. Enum.GetValues(typeof(StopBits)).Cast<StopBits>()];
         private static List<int> ComboBoxDataBits() => [7, 8, 9];
@@ -133,10 +131,10 @@ namespace Check.SPort.Models
         {
             if (this != null)
             {
-                BaudRate = 19200;
-                Parity = Parity.Odd;
+                BaudRate = 9600;
+                Parity = Parity.None;
                 StopBits = StopBits.One;
-                DataBits = 7;
+                DataBits = 8;
                 PortName = string.Empty;
                 HandshakeProp = Handshake.None;
                 Dtr = false;
