@@ -69,9 +69,9 @@
                     </Grid.InputBindings>
 
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" MinWidth="250" />
+                        <ColumnDefinition Width="*" MinWidth="450" />
                         <ColumnDefinition Width="8" />
-                        <ColumnDefinition Width="*" MinWidth="250" />
+                        <ColumnDefinition Width="*" MinWidth="350" />
                     </Grid.ColumnDefinitions>
 
                     <Border Background="#F7F9FC" BorderBrush="#46515F" BorderThickness="1" CornerRadius="5">
@@ -111,43 +111,56 @@
                                   Background="#20252B" />
 
                     <Border Grid.Column="2" Background="#101418" BorderBrush="#46515F" BorderThickness="1" CornerRadius="5">
-                        <Grid>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="*" />
-                            </Grid.RowDefinitions>
+                        <TabControl Background="#101418"
+                                    BorderThickness="0"
+                                    Foreground="#F2F4F8"
+                                    SelectedIndex="0">
+                            <TabItem Header="Preview">
+                                <Grid Background="#101418" Margin="8">
+                                    <ContentControl Content="{Binding ReceiptPreview}" />
+                                </Grid>
+                            </TabItem>
 
-                            <DockPanel Margin="10,8">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="Response log" FontWeight="SemiBold" Foreground="#F2F4F8" />
-                                    <Border Background="#394554" CornerRadius="8" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Top">
-                                        <TextBlock Text="{Binding BadgeCount}" Foreground="#EAF0F8" FontSize="11" />
-                                    </Border>
-                                </StackPanel>
-                                <Button HorizontalAlignment="Right"
-                                        Command="{Binding ClearResponseCommand}"
-                                        Style="{StaticResource MaterialDesignIconButton}"
-                                        ToolTip="Clear response log"
-                                        Width="33"
-                                        Height="33">
-                                    <md:PackIcon Kind="Broom" Width="30" Height="30" Foreground="#DCE5EF" />
-                                </Button>
-                            </DockPanel>
+                            <TabItem Header="Response">
+                                <Grid Background="#101418">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                    </Grid.RowDefinitions>
 
-                            <TextBox Grid.Row="1"
-                                     Text="{Binding ResponseComandi, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                     IsReadOnly="True"
-                                     AcceptsReturn="True"
-                                     TextWrapping="Wrap"
-                                     FontFamily="Consolas"
-                                     FontSize="14"
-                                     Padding="12"
-                                     BorderThickness="0"
-                                     Background="#101418"
-                                     Foreground="#DCE5EF"
-                                     VerticalScrollBarVisibility="Auto"
-                                     HorizontalScrollBarVisibility="Auto" />
-                        </Grid>
+                                    <DockPanel Margin="10,8">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="Response log" FontWeight="SemiBold" Foreground="#F2F4F8" />
+                                            <Border Background="#394554" CornerRadius="8" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Top">
+                                                <TextBlock Text="{Binding BadgeCount}" Foreground="#EAF0F8" FontSize="11" />
+                                            </Border>
+                                        </StackPanel>
+                                        <Button HorizontalAlignment="Right"
+                                                Command="{Binding ClearResponseCommand}"
+                                                Style="{StaticResource MaterialDesignIconButton}"
+                                                ToolTip="Clear response log"
+                                                Width="33"
+                                                Height="33">
+                                            <md:PackIcon Kind="Broom" Width="30" Height="30" Foreground="#DCE5EF" />
+                                        </Button>
+                                    </DockPanel>
+
+                                    <TextBox Grid.Row="1"
+                                             Text="{Binding ResponseComandi, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                             IsReadOnly="True"
+                                             AcceptsReturn="True"
+                                             TextWrapping="Wrap"
+                                             FontFamily="Consolas"
+                                             FontSize="14"
+                                             Padding="12"
+                                             BorderThickness="0"
+                                             Background="#101418"
+                                             Foreground="#DCE5EF"
+                                             VerticalScrollBarVisibility="Auto"
+                                             HorizontalScrollBarVisibility="Auto" />
+                                </Grid>
+                            </TabItem>
+                        </TabControl>
                     </Border>
                 </Grid>
             </Grid>

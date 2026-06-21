@@ -26,6 +26,7 @@ namespace Check.SPort.Infrastructure
             services.AddSingleton<ICommandFileService, CommandFileService>();
             services.AddSingleton<ICommunicationClientFactory, CommunicationClientFactory>();
             services.AddSingleton<INotificationService, SnackbarNotificationService>();
+            services.AddSingleton<IReceiptPreviewService, ReceiptPreviewService>();
             services.AddSingleton<IWindowService, WindowService>();
 
             services.AddTransient<Func<HomeViewModel>>(provider => () => provider.GetRequiredService<HomeViewModel>());
