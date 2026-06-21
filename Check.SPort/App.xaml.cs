@@ -1,29 +1,42 @@
 using Check.SPort.Infrastructure;
 using Check.SPort.Models;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using System;
+using System.Threading.Tasks;
 using System.Windows;
 
 namespace Check.SPort
 {
     public partial class App : Application
     {
-        private IHost _host;
+        private readonly IHost _host;
 
         public static CommunicationSettings CommunicationSettings { get; } = new CommunicationSettings();
-        public static IServiceProvider ServiceProvider { get; private set; }
 
         public App()
         {
-            ServiceProvider = InizializzaServizi();
+            _host = ServiceExtension.CreateBuilderAppTool();
         }
 
-        private IServiceProvider InizializzaServizi()
+        protected override async void OnStartup(StartupEventArgs e)
         {
-            // Costruisco il Generic Host
-            _host = ServiceExtension.CreateBuilderAppTool();
+            base.OnStartup(e);
 
-            return _host.Services;
+            await _host.StartAsync();
+            var mainWindow = _host.Services.GetRequiredService<MainWindow>();
+            mainWindow.Show();
+        }
+
+        protected override async void OnExit(ExitEventArgs e)
+        {
+            await StopHostAsync();
+            base.OnExit(e);
+        }
+
+        private async Task StopHostAsync()
+        {
+            await _host.StopAsync();
+            _host.Dispose();
         }
     }
 }

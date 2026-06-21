@@ -10,7 +10,7 @@ using AppUI = Check.SPort.App;
 
 namespace Check.SPort.ViewModel
 {
-    class ComunicazioneViewModel : BaseViewModel, IDisposable
+    public class ComunicazioneViewModel : BaseViewModel, IDisposable
     {
         #region Fields
         private readonly CommunicationSettings _settings;

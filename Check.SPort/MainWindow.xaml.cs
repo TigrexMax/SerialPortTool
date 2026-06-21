@@ -1,3 +1,4 @@
+using Check.SPort.ViewModel;
 using System;
 using System.Windows;
 using System.Windows.Input;
@@ -9,9 +10,10 @@ namespace Check.SPort
 {
     public partial class MainWindow : Window
     {
-        public MainWindow()
+        public MainWindow(NavigationViewModel viewModel)
         {
             InitializeComponent();
+            DataContext = viewModel;
             ResizeMode = ResizeMode.NoResize;
             Loaded += (s, e) =>
             {

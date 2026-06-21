@@ -1,25 +1,33 @@
 using Check.SPort.Infrastructure.Interfaces;
 using Check.SPort.Utilities;
-using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Input;
-using AppUI = Check.SPort.App;
 
 namespace Check.SPort.ViewModel
 {
-    class NavigationViewModel : BaseViewModel
+    public class NavigationViewModel : BaseViewModel
     {
         #region Fields
         private readonly IWindowService _windowService;
+        private readonly Func<HomeViewModel> _homeViewModelFactory;
+        private readonly Func<ComunicazioneViewModel> _comunicazioneViewModelFactory;
+        private readonly Func<SettingsViewModel> _settingsViewModelFactory;
         private object _currentView;
         private Visibility _nascondiButton;
         #endregion Fields
 
-        public NavigationViewModel(IWindowService windowService)
+        public NavigationViewModel(
+            IWindowService windowService,
+            Func<HomeViewModel> homeViewModelFactory,
+            Func<ComunicazioneViewModel> comunicazioneViewModelFactory,
+            Func<SettingsViewModel> settingsViewModelFactory)
         {
             _windowService = windowService;
+            _homeViewModelFactory = homeViewModelFactory;
+            _comunicazioneViewModelFactory = comunicazioneViewModelFactory;
+            _settingsViewModelFactory = settingsViewModelFactory;
 
             HomeCommand = new RelayCommand(Home);
             SettingsCommand = new RelayCommand(Settings);
@@ -28,9 +36,8 @@ namespace Check.SPort.ViewModel
             MaxAppCommand = new RelayCommand(MaxApp);
             MiniAppCommand = new RelayCommand(MiniApp);
 
-            CurrentViewModel = new HomeViewModel();
+            CurrentViewModel = _homeViewModelFactory();
             NascondiButton = Visibility.Visible;
-
         }
 
         #region Commands
@@ -76,23 +83,9 @@ namespace Check.SPort.ViewModel
         public void MaxApp(object obj) => _windowService.ToggleMaximize(obj);
         public void MiniApp(object obj) => _windowService.Minimize(obj);
 
-        private void Home(object obj) => CurrentViewModel = new HomeViewModel();
-        private void Comunicazione(object obj)
-        {
-            var vm = AppUI.ServiceProvider.GetRequiredService<ComunicazioneViewModel>();
-            if (vm != null)
-            {
-                CurrentViewModel = vm;
-            }
-        }
-        private void Settings(object obj)
-        {
-            var vm = AppUI.ServiceProvider.GetRequiredService<SettingsViewModel>();
-            if (vm != null)
-            {
-                CurrentViewModel = vm;
-            }
-        }
+        private void Home(object obj) => CurrentViewModel = _homeViewModelFactory();
+        private void Comunicazione(object obj) => CurrentViewModel = _comunicazioneViewModelFactory();
+        private void Settings(object obj) => CurrentViewModel = _settingsViewModelFactory();
 
         private void DisposeCurrentViewModel()
         {

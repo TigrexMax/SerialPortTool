@@ -1,8 +1,9 @@
-﻿using Check.SPort.Infrastructure.Interfaces;
+using Check.SPort.Infrastructure.Interfaces;
 using Check.SPort.Infrastructure.Services;
 using Check.SPort.ViewModel;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using System;
 
 namespace Check.SPort.Infrastructure
 {
@@ -14,30 +15,31 @@ namespace Check.SPort.Infrastructure
                 .ConfigureServices((_, services) =>
                 {
                     services.AddServices();
-                    services.AddViewModel();
+                    services.AddViewModels();
                 })
                 .Build();
         }
 
         private static IServiceCollection AddServices(this IServiceCollection services)
         {
-            services.AddScoped<ICommandFileService, CommandFileService>();
-            services.AddScoped<ICommunicationClient, NullCommunicationClient>();
-            services.AddScoped<ICommunicationClient, CustomCommunicationClient>();
-            services.AddScoped<ICommunicationClient, XonXoffSerialCommunicationClient>();
-            services.AddScoped<ICommunicationClient, XonXoffEthernetCommunicationClient>();
-            services.AddScoped<ICommunicationClientFactory, CommunicationClientFactory>();
-            services.AddScoped<INotificationService, SnackbarNotificationService>();
-            services.AddScoped<IWindowService, WindowService>();
+            services.AddSingleton(App.CommunicationSettings);
+            services.AddSingleton<ICommandFileService, CommandFileService>();
+            services.AddSingleton<ICommunicationClientFactory, CommunicationClientFactory>();
+            services.AddSingleton<INotificationService, SnackbarNotificationService>();
+            services.AddSingleton<IWindowService, WindowService>();
+
+            services.AddTransient<Func<HomeViewModel>>(provider => () => provider.GetRequiredService<HomeViewModel>());
+            services.AddTransient<Func<ComunicazioneViewModel>>(provider => () => provider.GetRequiredService<ComunicazioneViewModel>());
+            services.AddTransient<Func<SettingsViewModel>>(provider => () => provider.GetRequiredService<SettingsViewModel>());
 
             return services;
         }
 
-        private static IServiceCollection AddViewModel(this IServiceCollection services)
+        private static IServiceCollection AddViewModels(this IServiceCollection services)
         {
             services.AddTransient<ComunicazioneViewModel>();
             services.AddTransient<HomeViewModel>();
-            services.AddTransient<NavigationViewModel>();
+            services.AddSingleton<NavigationViewModel>();
             services.AddTransient<ReceiptPreviewViewModel>();
             services.AddTransient<SettingsViewModel>();
 

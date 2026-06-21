@@ -19,11 +19,8 @@
         WindowStyle="None"
         ResizeMode="CanResizeWithGrip"
         Background="Transparent"
-        x:Name="ResponsiveWindow">
-
-    <Window.DataContext>
-        <vm:NavigationViewModel />
-    </Window.DataContext>
+        x:Name="ResponsiveWindow"
+        d:DataContext="{d:DesignInstance vm:NavigationViewModel}">
 
     <Window.RenderTransform>
         <ScaleTransform x:Name="RootGridScale" ScaleX="1" ScaleY="1" />
