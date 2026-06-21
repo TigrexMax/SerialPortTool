@@ -148,7 +148,7 @@
                                     <ComboBox Grid.Column="1"
                                               md:HintAssist.Hint="Select Name Port"
                                               ItemsSource="{Binding SerialPorts}" 
-                                              SelectedValue="{Binding SettingReg.SerialPort.PortName}"
+                                              SelectedValue="{Binding SettingReg.SerialPortSettings.PortName}"
                                               Style="{StaticResource FilledComboBox_2}"/>
 
                                     <Button Grid.Column="2" 

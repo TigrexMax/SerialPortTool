@@ -16,7 +16,7 @@ namespace Check.SPort.ViewModel
     public class SettingsViewModel : BaseViewModel
     {
         #region Property
-        private ProtocolloComunicazione _settingReg;
+        private CommunicationSettings _settingReg;
         private string _selectedProtocolConnection;
         private string selectedProtocol;
         private string selectedLogLevel;
@@ -27,7 +27,7 @@ namespace Check.SPort.ViewModel
 
         public SettingsViewModel()
         {
-            SettingReg = App.SettingsProtocol;
+            SettingReg = App.CommunicationSettings;
 
             Protocols = new ObservableCollection<string>(Enum.GetNames(typeof(ProtocolTypeEnum)));
             LogLevels = new ObservableCollection<string>(Enum.GetNames(typeof(LogLevelEnum)));
@@ -46,7 +46,7 @@ namespace Check.SPort.ViewModel
             SaveCommand = new RelayCommand(SaveSetting);
             ResetSettingsCommand = new RelayCommand(RefreshSettingsCassa);
 
-            ProtocolConnections = [Costanti.XonXoff, Costanti.XonXoff_NoEcho, Costanti.Custom, Costanti.Custom_DLL];
+            ProtocolConnections = new ObservableCollection<string>(CommunicationSettings.SupportedProtocols);
         }
 
         #region Command
@@ -79,7 +79,7 @@ namespace Check.SPort.ViewModel
         #endregion Metodi
 
         #region Binding
-        public ProtocolloComunicazione SettingReg
+        public CommunicationSettings SettingReg
         {
             get => _settingReg;
             set { _settingReg = value; OnPropertyChanged(nameof(SettingReg)); }

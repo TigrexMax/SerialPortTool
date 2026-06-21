@@ -110,7 +110,7 @@ namespace Check.SPort.Models
             set { _rts = value; OnNotifyChanged(nameof(Rts)); }
         }
 
-        public event PropertyChangedEventHandler? PropertyChanged;
+        public event PropertyChangedEventHandler PropertyChanged;
         #endregion Public Property
 
         #region Liste_Dati

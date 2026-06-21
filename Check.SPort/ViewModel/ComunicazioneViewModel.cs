@@ -33,7 +33,7 @@ namespace Check.SPort.ViewModel
 
         public ComunicazioneViewModel()
         {
-            var settings = App.SettingsProtocol;
+            var settings = App.CommunicationSettings;
             NameProtocol = $"Protocol set {settings.Protocollo}";
             NameMode = $"Mode set {(settings.IsSeriale ? "Seriale" : "Ethernet")} ";
 
@@ -63,7 +63,7 @@ namespace Check.SPort.ViewModel
         #region Metodi
         bool OpenConnection()
         {
-            var settings = App.SettingsProtocol;
+            var settings = App.CommunicationSettings;
             try
             {
                 if (settings.IsSeriale)
@@ -99,7 +99,7 @@ namespace Check.SPort.ViewModel
 
         void CloseConnection()
         {
-            var settings = App.SettingsProtocol;
+            var settings = App.CommunicationSettings;
             try
             {
                 if (settings.Protocollo is Costanti.Custom or Costanti.Custom_DLL)
@@ -136,7 +136,7 @@ namespace Check.SPort.ViewModel
 
         async Task SendCommandForProtocolAsync()
         {
-            var settings = App.SettingsProtocol;
+            var settings = App.CommunicationSettings;
             ResponseComandi = string.Empty;
             try
             {
@@ -180,7 +180,7 @@ namespace Check.SPort.ViewModel
         void OpenFileForComandi()
         {
             Comandi = string.Empty;
-            var settings = App.SettingsProtocol;
+            var settings = App.CommunicationSettings;
 
             OpenFileDialog ofd = new()
             {
@@ -223,13 +223,12 @@ namespace Check.SPort.ViewModel
         #region XonXoff
         bool XonXoff_Seriale()
         {
-            var settings = App.SettingsProtocol;
-            Connection_XonXoff_Seriale = new SerialPort(settings.SerialPort.PortName, settings.SerialPort.BaudRate, settings.SerialPort.Parity, settings.SerialPort.DataBits, settings.SerialPort.StopBits)
+            Connection_XonXoff_Seriale = new SerialPort(SerialPortSettings.PortName, SerialPortSettings.BaudRate, SerialPortSettings.Parity, SerialPortSettings.DataBits, SerialPortSettings.StopBits)
             {
                 ReadTimeout = 5000,
                 WriteTimeout = 5000,
                 NewLine = Environment.NewLine,
-                Handshake = settings.SerialPort.Handshake
+                Handshake = SerialPortSettings.HandshakeProp
             };
             Connection_XonXoff_Seriale.DataReceived += SerialPort_DataReceived;
             Connection_XonXoff_Seriale.ErrorReceived += SerialPort_ErrorReceived;
@@ -246,7 +245,6 @@ namespace Check.SPort.ViewModel
         }
         bool XonXoff_Ethernet()
         {
-            var settings = App.SettingsProtocol;
             Connection_XonXoff_Ethernet = new TcpClient();
             try
             {
@@ -329,8 +327,8 @@ namespace Check.SPort.ViewModel
         bool Custom_Seriale()
         {
             int retunCommand = 0;
-            var settings = App.SettingsProtocol;
-            Connection_Custom = settings.CeFCom;
+            var settings = App.CommunicationSettings;
+            Connection_Custom = settings.CustomCommunication;
             try
             {
                 if (Connection_Custom.SerialPortIsOpened)
@@ -359,8 +357,8 @@ namespace Check.SPort.ViewModel
         bool Custom_Ethernet()
         {
             int retunCommand = 0;
-            var settings = App.SettingsProtocol;
-            Connection_Custom = settings.CeFCom;
+            var settings = App.CommunicationSettings;
+            Connection_Custom = settings.CustomCommunication;
             try
             {
                 if (Connection_Custom.EthernetPortIsOpened)

@@ -86,8 +86,7 @@ namespace Check.SPort.ViewModel
 
         private static void DisposeConnection()
         {
-            App.SettingsProtocol.SerialPort.Dispose();
-            App.SettingsProtocol.TcpClient.Dispose();
+            // Communication resources are currently owned by the active communication view model.
         }
         #endregion Metodi
 

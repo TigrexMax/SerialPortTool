@@ -10,6 +10,7 @@ namespace Check.SPort
     /// </summary>
     public partial class App : Application
     {
-        public static ProtocolloComunicazione SettingsProtocol { get; set; } = new ProtocolloComunicazione();
+        public static CommunicationSettings CommunicationSettings { get; } = new CommunicationSettings();
+        public static CommunicationSettings SettingsProtocol => CommunicationSettings;
     }
 }
