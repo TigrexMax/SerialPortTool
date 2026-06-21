@@ -1,23 +1,76 @@
-﻿<UserControl x:Class="Check.SPort.View.HomeView"
+<UserControl x:Class="Check.SPort.View.HomeView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
-             xmlns:local="clr-namespace:Check.SPort.View"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:vm="clr-namespace:Check.SPort.ViewModel"
-             mc:Ignorable="d" 
+             mc:Ignorable="d"
              d:DesignHeight="450"
              d:DesignWidth="725"
-             Style="{StaticResource Page_Style}">
-    
+             FontFamily="Segoe UI"
+             Style="{StaticResource Page_Style}"
+             d:DataContext="{d:DesignInstance vm:HomeViewModel}">
+
     <Grid Margin="9">
+        <Border CornerRadius="0,0,20,0" Background="#20252B">
+            <Grid Margin="18">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
 
-        <Border CornerRadius="0,0,20,0">
+                <StackPanel>
+                    <TextBlock Text="Protocol Connection" FontSize="23" FontWeight="SemiBold" Foreground="#F2F4F8" />
+                    <TextBlock Text="{Binding ToolScope}" Foreground="#B9C7D8" Margin="0,4,0,0" FontSize="13" />
+                </StackPanel>
 
-            <Image Source="/Resources/Image/home_sfondo_2.png" Stretch="Fill" MinHeight="300" MinWidth="700" />
+                <Grid Grid.Row="1" Margin="0,18,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="2*" />
+                        <ColumnDefinition Width="12" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
 
+                    <Border Background="#2A313A" BorderBrush="#46515F" BorderThickness="1" CornerRadius="5" Padding="16">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Text="Current setup" Foreground="#F2F4F8" FontSize="16" FontWeight="SemiBold" />
+
+                            <UniformGrid Grid.Row="1" Columns="2" Rows="2" Margin="0,14,0,0">
+                                <StackPanel Margin="0,0,12,12">
+                                    <TextBlock Text="Protocol" Foreground="#8FA1B7" FontSize="12" />
+                                    <TextBlock Text="{Binding CurrentProtocol}" Foreground="#F2F4F8" FontSize="18" FontWeight="SemiBold" />
+                                </StackPanel>
+                                <StackPanel Margin="0,0,0,12">
+                                    <TextBlock Text="Mode" Foreground="#8FA1B7" FontSize="12" />
+                                    <TextBlock Text="{Binding CurrentMode}" Foreground="#F2F4F8" FontSize="18" FontWeight="SemiBold" />
+                                </StackPanel>
+                                <StackPanel Margin="0,0,12,0">
+                                    <TextBlock Text="Endpoint" Foreground="#8FA1B7" FontSize="12" />
+                                    <TextBlock Text="{Binding CurrentEndpoint}" Foreground="#F2F4F8" FontSize="18" FontWeight="SemiBold" />
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock Text="Serial defaults" Foreground="#8FA1B7" FontSize="12" />
+                                    <TextBlock Text="{Binding SerialSummary}" Foreground="#F2F4F8" FontSize="18" FontWeight="SemiBold" />
+                                </StackPanel>
+                            </UniformGrid>
+                        </Grid>
+                    </Border>
+
+                    <Border Grid.Column="2" Background="#101418" BorderBrush="#46515F" BorderThickness="1" CornerRadius="5" Padding="16">
+                        <StackPanel>
+                            <md:PackIcon Kind="PrinterPos" Width="42" Height="42" Foreground="#65D6C8" />
+                            <TextBlock Text="RT lab" Foreground="#F2F4F8" FontSize="17" FontWeight="SemiBold" Margin="0,14,0,4" />
+                            <TextBlock Text="Ready for fiscal and non-fiscal receipt command sessions." Foreground="#B9C7D8" TextWrapping="Wrap" FontSize="13" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Grid>
         </Border>
-
     </Grid>
 </UserControl>

@@ -63,7 +63,7 @@ namespace Check.SPort
         private void Storyboard_Completed(object sender, EventArgs e)
         {
             ResizeMode = ResizeMode.CanResizeWithGrip;
-            MinWidth = 900;
+            MinWidth = 950;
         }
     }
 }

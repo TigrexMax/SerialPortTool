@@ -47,6 +47,7 @@ namespace Check.SPort.ViewModel
             SendCommand = new AsyncRelayCommand(_ => SendCommandForProtocolAsync(), _ => IsConnection && !string.IsNullOrWhiteSpace(Comandi));
             FileCommand = new RelayCommand(_ => OpenFileForComandi(), _ => IsConnection);
             ActiveFlipperCommand = new RelayCommand(_ => ActiveFlipper = !ActiveFlipper);
+            ClearResponseCommand = new RelayCommand(_ => ResponseComandi = string.Empty);
         }
 
         #region Commands
@@ -56,6 +57,7 @@ namespace Check.SPort.ViewModel
         public ICommand SendCommand { get; }
         public ICommand FileCommand { get; }
         public ICommand ActiveFlipperCommand { get; }
+        public ICommand ClearResponseCommand { get; }
         #endregion Commands
 
         #region Binding
@@ -88,6 +90,7 @@ namespace Check.SPort.ViewModel
             {
                 _isConnection = value;
                 OnPropertyChanged(nameof(IsConnection));
+                OnPropertyChanged(nameof(ConnectionStatus));
                 CommandManager.InvalidateRequerySuggested();
 
                 if (!IsConnection)
@@ -119,6 +122,12 @@ namespace Check.SPort.ViewModel
 
         public string NameProtocol { get; }
         public string NameMode { get; }
+        public string ProtocolName => _settings.Protocol;
+        public string ModeName => _settings.IsSeriale ? "Serial" : "Ethernet";
+        public string ConnectionStatus => IsConnection ? "Connected" : "Disconnected";
+        public string EndpointName => _settings.IsSeriale
+            ? string.IsNullOrWhiteSpace(SerialPortSettings.PortName) ? "No COM selected" : SerialPortSettings.PortName
+            : $"{EthernetSettings.IpAddress}:{EthernetSettings.Port}";
         public SerialPortParams SerialPortSettings { get; }
         public EthernetParams EthernetSettings { get; }
         #endregion Binding
