@@ -12,11 +12,8 @@
              mc:Ignorable="d" 
              d:DesignHeight="350"
              d:DesignWidth="700"
-             Style="{StaticResource Page_Style}">
-
-    <UserControl.DataContext>
-        <vm:SettingsViewModel />
-    </UserControl.DataContext>
+             Style="{StaticResource Page_Style}"
+             d:DataContext="{d:DesignInstance vm:SettingsViewModel}">
 
     <Grid Margin="9">
 

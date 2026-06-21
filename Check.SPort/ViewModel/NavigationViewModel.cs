@@ -1,107 +1,106 @@
-﻿using Check.SPort.Utilities;
+using Check.SPort.Infrastructure.Interfaces;
+using Check.SPort.Utilities;
+using Microsoft.Extensions.DependencyInjection;
 using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Input;
-using System.Windows.Media.Animation;
+using AppUI = Check.SPort.App;
 
 namespace Check.SPort.ViewModel
 {
     class NavigationViewModel : BaseViewModel
     {
-        #region Property
+        #region Fields
+        private readonly IWindowService _windowService;
         private object _currentView;
         private Visibility _nascondiButton;
-        #endregion Property
+        #endregion Fields
 
-        public NavigationViewModel()
+        public NavigationViewModel(IWindowService windowService)
         {
-            HomeCommand = new RelayCommand(Home);
-            SettingsCommand = new RelayCommand(Custom);
-            ComunicazioneCommand = new RelayCommand(XonXoff);
+            _windowService = windowService;
 
-            // Startup Page
+            HomeCommand = new RelayCommand(Home);
+            SettingsCommand = new RelayCommand(Settings);
+            ComunicazioneCommand = new RelayCommand(Comunicazione);
+            CloseAppCommand = new AsyncRelayCommand(CloseAppAsync);
+            MaxAppCommand = new RelayCommand(MaxApp);
+            MiniAppCommand = new RelayCommand(MiniApp);
+
             CurrentViewModel = new HomeViewModel();
             NascondiButton = Visibility.Visible;
+
         }
 
-        #region Command
-        public ICommand HomeCommand { get; set; }
+        #region Commands
+        public ICommand HomeCommand { get; }
         public ICommand SettingsCommand { get; }
         public ICommand ComunicazioneCommand { get; }
-        public ICommand CloseAppCommand => new RelayCommand(CloseApp);
-        public ICommand MaxAppCommand => new RelayCommand(MaxApp);
-        public ICommand MiniAppCommand => new RelayCommand(MiniApp);
-        #endregion Command
-
-        #region Metodi
-        // Close App
-        public async void CloseApp(object obj)
-        {
-            DisposeConnection();
-            NascondiButton = Visibility.Hidden;
-
-            MainWindow win = obj as MainWindow;
-            win.ResizeMode = ResizeMode.NoResize;
-            win.MinWidth = 90;
-
-            // Recupero lo storyboard della chiusura
-            Storyboard sb = (Storyboard)win.Resources["WindowExitStoryboard"];
-            if (sb != null)
-            {
-                sb.Begin(); // Avvia l'animazione
-                await Task.Delay(1000); // Attendi che finisca (deve corrispondere alla durata dell'animazione)
-            }
-            win.Close();
-        }
-
-        // Maximize/Restore App
-        public void MaxApp(object obj)
-        {
-            MainWindow win = obj as MainWindow;
-
-            if (win.WindowState == WindowState.Normal)
-            {
-                win.WindowState = WindowState.Maximized;
-            }
-            else if (win.WindowState == WindowState.Maximized)
-            {
-                win.WindowState = WindowState.Normal;
-            }
-        }
-
-        public void MiniApp(object obj)
-        {
-            MainWindow win = obj as MainWindow;
-            win.WindowState = WindowState.Minimized;
-        }
-
-        private void Home(object obj) => CurrentViewModel = new HomeViewModel();
-        private void XonXoff(object obj) => CurrentViewModel = new ComunicazioneViewModel();
-        private void Custom(object obj) => CurrentViewModel = new SettingsViewModel();
-
-        private static void DisposeConnection()
-        {
-            // Communication resources are currently owned by the active communication view model.
-        }
-        #endregion Metodi
+        public ICommand CloseAppCommand { get; }
+        public ICommand MaxAppCommand { get; }
+        public ICommand MiniAppCommand { get; }
+        #endregion Commands
 
         #region Binding
         public object CurrentViewModel
         {
             get => _currentView;
-            set { _currentView = value; OnPropertyChanged(nameof(CurrentViewModel)); }
+            set
+            {
+                DisposeCurrentViewModel();
+                _currentView = value;
+                OnPropertyChanged(nameof(CurrentViewModel));
+            }
         }
 
         public Visibility NascondiButton
         {
             get => _nascondiButton;
-            set { _nascondiButton = value; OnPropertyChanged(nameof(NascondiButton)); }
+            set
+            {
+                _nascondiButton = value;
+                OnPropertyChanged(nameof(NascondiButton));
+            }
         }
         #endregion Binding
+
+        #region Methods
+        public async Task CloseAppAsync(object obj)
+        {
+            DisposeCurrentViewModel();
+            NascondiButton = Visibility.Hidden;
+            await _windowService.CloseAsync(obj);
+        }
+
+        public void MaxApp(object obj) => _windowService.ToggleMaximize(obj);
+        public void MiniApp(object obj) => _windowService.Minimize(obj);
+
+        private void Home(object obj) => CurrentViewModel = new HomeViewModel();
+        private void Comunicazione(object obj)
+        {
+            var vm = AppUI.ServiceProvider.GetRequiredService<ComunicazioneViewModel>();
+            if (vm != null)
+            {
+                CurrentViewModel = vm;
+            }
+        }
+        private void Settings(object obj)
+        {
+            var vm = AppUI.ServiceProvider.GetRequiredService<SettingsViewModel>();
+            if (vm != null)
+            {
+                CurrentViewModel = vm;
+            }
+        }
+
+        private void DisposeCurrentViewModel()
+        {
+            if (_currentView is IDisposable disposable)
+            {
+                disposable.Dispose();
+            }
+        }
+        #endregion Methods
     }
 }

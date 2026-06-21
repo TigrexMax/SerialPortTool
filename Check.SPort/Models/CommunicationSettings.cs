@@ -1,7 +1,4 @@
 using Check.SPort.Utilities;
-using Custom.CeFCom;
-using Custom.CeFCom.Enums;
-using Custom.CeFCom.PrinterCodePages;
 using static Check.SPort.Models.ClasseBaseEstensione;
 
 namespace Check.SPort.Models
@@ -23,18 +20,11 @@ namespace Check.SPort.Models
         {
             SerialPortSettings = new SerialPortParams();
             EthernetSettings = new EthernetParams();
-            CustomCommunication = new CeFCom
-            {
-                CurrentProtocol = ProtocolTypeEnum.Custom,
-                EncodingType = EncodingTypeEnum.Standard,
-                LogLevel = LogLevelEnum.None
-            };
             Reset();
         }
 
         public SerialPortParams SerialPortSettings { get; }
         public EthernetParams EthernetSettings { get; }
-        public CeFCom CustomCommunication { get; }
 
         public string Protocol
         {
@@ -64,7 +54,7 @@ namespace Check.SPort.Models
                 }
 
                 _connectionType = value;
-                OnPropertyChanged();
+                OnPropertyChanged(nameof(ConnectionType));
                 OnPropertyChanged(nameof(IsSeriale));
                 OnPropertyChanged(nameof(IsEthernet));
             }
@@ -106,7 +96,7 @@ namespace Check.SPort.Models
         {
             SerialPortSettings.RefreshFormValues();
             EthernetSettings.RefreshFormValues();
-            Protocol = Costanti.XonXoff;
+            Protocol = Costanti.Custom;
             ConnectionType = CommunicationConnectionType.Ethernet;
         }
     }
