@@ -1,9 +1,4 @@
-﻿using Custom.CeFCom;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using Custom.CeFCom;
 
 namespace Check.SPort.Models
 {
@@ -20,10 +15,12 @@ namespace Check.SPort.Models
         public static int EseguiComando(this CeFCom ceFCom, string command, out string cmdResponse)
         {
             int response = ceFCom.CEFWriteRead(command, out cmdResponse);
+
             if (cmdResponse.Contains("ERR99"))
             {
                 response = ceFCom.CEFWriteRead("1015", out cmdResponse);
             }
+
             return response;
         }
     }

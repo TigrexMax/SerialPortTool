@@ -12,11 +12,8 @@
              mc:Ignorable="d" 
              d:DesignHeight="350"
              d:DesignWidth="700"
-             Style="{StaticResource Page_Style}">
-
-    <UserControl.DataContext>
-        <vm:SettingsViewModel />
-    </UserControl.DataContext>
+             Style="{StaticResource Page_Style}"
+             d:DataContext="{d:DesignInstance vm:SettingsViewModel}">
 
     <Grid Margin="9">
 
@@ -148,7 +145,7 @@
                                     <ComboBox Grid.Column="1"
                                               md:HintAssist.Hint="Select Name Port"
                                               ItemsSource="{Binding SerialPorts}" 
-                                              SelectedValue="{Binding SettingReg.SerialPort.PortName}"
+                                              SelectedValue="{Binding SettingReg.SerialPortSettings.PortName}"
                                               Style="{StaticResource FilledComboBox_2}"/>
 
                                     <Button Grid.Column="2" 

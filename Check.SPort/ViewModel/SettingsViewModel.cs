@@ -1,4 +1,5 @@
-﻿using Check.SPort.Models;
+using Check.SPort.Infrastructure.Interfaces;
+using Check.SPort.Models;
 using Check.SPort.Utilities;
 using Custom.CeFCom.Enums;
 using Custom.CeFCom.PrinterCodePages;
@@ -6,28 +7,27 @@ using System;
 using System.Collections.ObjectModel;
 using System.IO.Ports;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Input;
-using static Check.SPort.Models.ClasseBaseEstensione;
 
 namespace Check.SPort.ViewModel
 {
     public class SettingsViewModel : BaseViewModel
     {
-        #region Property
-        private ProtocolloComunicazione _settingReg;
+        #region Fields
+        private readonly INotificationService _notificationService;
+        private CommunicationSettings _settingReg;
         private string _selectedProtocolConnection;
         private string selectedProtocol;
         private string selectedLogLevel;
         private string selectedEncoding;
         private bool _isSeriale;
         private bool _isEthernet;
-        #endregion Property
+        #endregion Fields
 
-        public SettingsViewModel()
+        public SettingsViewModel(CommunicationSettings settings, INotificationService notificationService)
         {
-            SettingReg = App.SettingsProtocol;
+            _notificationService = notificationService;
+            SettingReg = settings;
 
             Protocols = new ObservableCollection<string>(Enum.GetNames(typeof(ProtocolTypeEnum)));
             LogLevels = new ObservableCollection<string>(Enum.GetNames(typeof(LogLevelEnum)));
@@ -46,81 +46,120 @@ namespace Check.SPort.ViewModel
             SaveCommand = new RelayCommand(SaveSetting);
             ResetSettingsCommand = new RelayCommand(RefreshSettingsCassa);
 
-            ProtocolConnections = [Costanti.XonXoff, Costanti.XonXoff_NoEcho, Costanti.Custom, Costanti.Custom_DLL];
+            ProtocolConnections = new ObservableCollection<string>(CommunicationSettings.SupportedProtocols);
         }
 
-        #region Command
+        #region Commands
         public ICommand SaveCommand { get; }
         public ICommand ResetSettingsCommand { get; }
         public ICommand SearchPortCOMCommand { get; }
-        #endregion Command
-
-        #region Metodi
-        private void SearchPortCOM(object sender)
-        {
-            var porteAttuali = SerialPorts.ToList();
-            SerialPorts = new ObservableCollection<string>(SerialPort.GetPortNames());
-            SnackbarService.ShowMessage("Ricerca porte COM completata!", "Annulla", () => SerialPorts = new ObservableCollection<string>(porteAttuali));
-        }
-        private void SaveSetting(object sender)
-        {
-            SettingReg.IsSeriale = IsSerial;
-            SettingReg.IsEthernet = IsEthernet;
-            SettingReg.Protocollo = SelectedProtocolConnection;
-            SnackbarService.ShowMessage("Salvataggio impostazioni effettuato!");
-        }
-        private void RefreshSettingsCassa(object sender)
-        {
-            SettingReg.SerialPortSettings.RefreshFormValues();
-            SettingReg.EthernetSettings.RefreshFormValues();
-
-            SnackbarService.ShowMessage("Impostazioni ripristinate!");
-        }
-        #endregion Metodi
+        #endregion Commands
 
         #region Binding
-        public ProtocolloComunicazione SettingReg
+        public CommunicationSettings SettingReg
         {
             get => _settingReg;
-            set { _settingReg = value; OnPropertyChanged(nameof(SettingReg)); }
+            set
+            {
+                _settingReg = value;
+                OnPropertyChanged(nameof(SettingReg));
+            }
         }
+
         public ObservableCollection<string> Protocols { get; set; }
         public ObservableCollection<string> LogLevels { get; set; }
         public ObservableCollection<string> Encodings { get; set; }
         public ObservableCollection<string> SerialPorts { get; set; }
         public ObservableCollection<string> ProtocolConnections { get; }
+
         public bool IsSerial
         {
             get => _isSeriale;
-            set { _isSeriale = value; OnPropertyChanged(nameof(IsSerial)); }
+            set
+            {
+                _isSeriale = value;
+                OnPropertyChanged(nameof(IsSerial));
+            }
         }
+
         public bool IsEthernet
         {
             get => _isEthernet;
-            set { _isEthernet = value; OnPropertyChanged(nameof(IsEthernet)); }
+            set
+            {
+                _isEthernet = value;
+                OnPropertyChanged(nameof(IsEthernet));
+            }
         }
+
         public string SelectedProtocol
         {
             get => selectedProtocol;
-            set { selectedProtocol = value; OnPropertyChanged(nameof(SelectedProtocol)); }
+            set
+            {
+                selectedProtocol = value;
+                OnPropertyChanged(nameof(SelectedProtocol));
+            }
         }
 
         public string SelectedLogLevel
         {
             get => selectedLogLevel;
-            set { selectedLogLevel = value; OnPropertyChanged(nameof(SelectedLogLevel)); }
+            set
+            {
+                selectedLogLevel = value;
+                OnPropertyChanged(nameof(SelectedLogLevel));
+            }
         }
 
         public string SelectedEncoding
         {
             get => selectedEncoding;
-            set { selectedEncoding = value; OnPropertyChanged(nameof(SelectedEncoding)); }
+            set
+            {
+                selectedEncoding = value;
+                OnPropertyChanged(nameof(SelectedEncoding));
+            }
         }
+
         public string SelectedProtocolConnection
         {
             get => _selectedProtocolConnection;
-            set { _selectedProtocolConnection = value; OnPropertyChanged(nameof(SelectedProtocolConnection)); }
+            set
+            {
+                _selectedProtocolConnection = value;
+                OnPropertyChanged(nameof(SelectedProtocolConnection));
+            }
         }
         #endregion Binding
+
+        #region Methods
+        private void SearchPortCOM(object sender)
+        {
+            var porteAttuali = SerialPorts.ToList();
+            SerialPorts = new ObservableCollection<string>(SerialPort.GetPortNames());
+            OnPropertyChanged(nameof(SerialPorts));
+            _notificationService.ShowMessage("Ricerca porte COM completata!", "Annulla", () =>
+            {
+                SerialPorts = new ObservableCollection<string>(porteAttuali);
+                OnPropertyChanged(nameof(SerialPorts));
+            });
+        }
+
+        private void SaveSetting(object sender)
+        {
+            SettingReg.IsSeriale = IsSerial;
+            SettingReg.IsEthernet = IsEthernet;
+            SettingReg.Protocollo = SelectedProtocolConnection;
+            _notificationService.ShowMessage("Salvataggio impostazioni effettuato!");
+        }
+
+        private void RefreshSettingsCassa(object sender)
+        {
+            SettingReg.SerialPortSettings.RefreshFormValues();
+            SettingReg.EthernetSettings.RefreshFormValues();
+            _notificationService.ShowMessage("Impostazioni ripristinate!");
+        }
+        #endregion Methods
     }
 }

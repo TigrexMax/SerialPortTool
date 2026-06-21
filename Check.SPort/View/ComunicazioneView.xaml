@@ -10,11 +10,8 @@
              mc:Ignorable="d"
              d:DesignHeight="450"
              d:DesignWidth="725"
-             Style="{StaticResource Page_Style}">
-
-    <UserControl.DataContext>
-        <vm:ComunicazioneViewModel />
-    </UserControl.DataContext>
+             Style="{StaticResource Page_Style}"
+             d:DataContext="{d:DesignInstance vm:ComunicazioneViewModel}">
 
     <Grid Margin="9">
         <Border CornerRadius="0,0,20,0" Background="{StaticResource MaterialDesignDarkBackground}">

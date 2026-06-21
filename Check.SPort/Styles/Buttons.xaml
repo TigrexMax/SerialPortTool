@@ -180,11 +180,11 @@
                     </Border>
 
                     <ControlTemplate.Triggers>
-                        <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=UserControl}, Path=DataContext.IsConnection}" Value="{StaticResource TrueValue}">
+                        <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=UserControl}, Path=DataContext.IsConnection}" Value="True">
                             <Setter Property="Background" TargetName="BorderBtn" Value="Green" />
                             <Setter Property="Text" TargetName="TestoButton" Value="O N" />
                         </DataTrigger>
-                        <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=UserControl}, Path=DataContext.IsConnection}" Value="{StaticResource FalseValue}">
+                        <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=UserControl}, Path=DataContext.IsConnection}" Value="False">
                             <Setter Property="Background" TargetName="BorderBtn" Value="Crimson" />
                             <Setter Property="Text" TargetName="TestoButton" Value="O F F" />
                         </DataTrigger>
