@@ -8,10 +8,10 @@
 		<SupportedOSPlatformVersion>10.0.22621.0</SupportedOSPlatformVersion>
 		<UseWindowsForms>True</UseWindowsForms>
 		<AssemblyName>ProtocolConnection</AssemblyName>
-		<AssemblyVersion>2.0.4</AssemblyVersion>
-		<FileVersion>2.0.4</FileVersion>
+		<AssemblyVersion>2.1.1</AssemblyVersion>
+		<FileVersion>2.1.1</FileVersion>
 		<ApplicationIcon>Resources\Image\Icon_Tool_2.ico</ApplicationIcon>
-		<Version>2.0.4</Version>
+		<Version>2.1.1</Version>
 		<PackageIcon>Icon_Tool_2.png</PackageIcon>
 		<PackageReadmeFile>README.md</PackageReadmeFile>
 		<NeutralLanguage>it</NeutralLanguage>
@@ -19,7 +19,6 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<None Remove="App.xaml.cs~RF7c34c0.TMP" />
 		<None Remove="Infrastructure\ServiceExtension.cs~RF5dcba8.TMP" />
 		<None Remove="Resources\DLL\CustomEngineering.CeFCom.dll" />
 		<None Remove="Resources\Image\home_sfondo_2.png" />
