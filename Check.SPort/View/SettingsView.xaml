@@ -53,7 +53,7 @@
                     </Grid.ColumnDefinitions>
                     
                     <TextBlock Text="Settings" FontSize="22" FontWeight="SemiBold" Foreground="#F2F4F8" />
-                    <ComboBox Grid.Column="2"
+                    <ComboBox Grid.Column="1"
                               Width="176"
                               Height="50"
                               ItemsSource="{Binding ProtocolConnections}"
