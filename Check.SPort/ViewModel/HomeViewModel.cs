@@ -1,29 +1,23 @@
-﻿using Check.SPort.Utilities;
-using MaterialDesignThemes.Wpf;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using Check.SPort.Models;
+using Check.SPort.Utilities;
 
 namespace Check.SPort.ViewModel
 {
     public class HomeViewModel : BaseViewModel
     {
-        #region Property
-        #endregion Property
+        private readonly CommunicationSettings _settings;
 
-        public HomeViewModel()
+        public HomeViewModel(CommunicationSettings settings)
         {
+            _settings = settings;
         }
 
-        #region Command
-        #endregion Command
-
-        #region Metodi
-        #endregion Metodi
-
-        #region Binding
-        #endregion Binding
+        public string CurrentProtocol => _settings.Protocol;
+        public string CurrentMode => _settings.IsSeriale ? "Serial" : "Ethernet";
+        public string CurrentEndpoint => _settings.IsSeriale
+            ? string.IsNullOrWhiteSpace(_settings.SerialPortSettings.PortName) ? "No COM selected" : _settings.SerialPortSettings.PortName
+            : $"{_settings.EthernetSettings.IpAddress}:{_settings.EthernetSettings.Port}";
+        public string SerialSummary => $"{_settings.SerialPortSettings.BaudRate} baud, {_settings.SerialPortSettings.DataBits}{_settings.SerialPortSettings.Parity.ToString()[0]}{(int)_settings.SerialPortSettings.StopBits}";
+        public string ToolScope => "Xon/Xoff and Custom RT communication testing";
     }
 }

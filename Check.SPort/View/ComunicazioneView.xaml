@@ -1,171 +1,156 @@
-﻿<UserControl x:Class="Check.SPort.View.ComunicazioneView"
+<UserControl x:Class="Check.SPort.View.ComunicazioneView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
-             xmlns:local="clr-namespace:Check.SPort.View"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:vm="clr-namespace:Check.SPort.ViewModel"
-             FontFamily="Segoe UI Semibold"
+             FontFamily="Segoe UI"
              mc:Ignorable="d"
              d:DesignHeight="450"
              d:DesignWidth="725"
-             Style="{StaticResource Page_Style}">
-
-    <UserControl.DataContext>
-        <vm:ComunicazioneViewModel />
-    </UserControl.DataContext>
+             Style="{StaticResource Page_Style}"
+             d:DataContext="{d:DesignInstance vm:ComunicazioneViewModel}">
 
     <Grid Margin="9">
-        <Border CornerRadius="0,0,20,0" Background="{StaticResource MaterialDesignDarkBackground}">
-
-            <Grid>
-
+        <Border CornerRadius="0,0,20,0" Background="#20252B">
+            <Grid Margin="14">
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="100" />
+                    <RowDefinition Height="auto" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
 
-                <StackPanel Orientation="Vertical">
-                    <TextBlock Text="{Binding NameProtocol}" Style="{StaticResource MaterialDesignHeadline5TextBlock}" Margin="10,10,0,0" Foreground="DarkCyan" md:ElevationAssist.Elevation="Dp12" />
-                    <TextBlock Text="{Binding NameMode}" Style="{StaticResource MaterialDesignHeadline6TextBlock}" Margin="10,0,0,0" Foreground="DarkCyan" />
-                </StackPanel>
+                <DockPanel LastChildFill="False" Margin="0,0,5,12">
+                    <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                        <Button Command="{Binding OnOffCommand}"
+                                Style="{StaticResource MaterialDesignOutlinedButton}"
+                                Foreground="#DCE5EF"
+                                BorderBrush="#526171"
+                                ToolTip="Open or close connection"
+                                Width="200"
+                                Height="50"
+                                Margin="4,0">
+                            <StackPanel Orientation="Horizontal" Margin="3">
+                                <md:PackIcon Kind="Connection" Width="20" Height="20" Margin="0,0,6,0" Foreground="#DCE5EF" VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding ConnectionStatus}" FontSize="20" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button Command="{Binding FileCommand}"
+                                Style="{StaticResource FileButtonStyle}"
+                                ToolTip="Load command file"
+                                Margin="4,0" />
+
+                        <Button Command="{Binding SendCommand}"
+                                Style="{StaticResource SendButtonStyle}"
+                                ToolTip="Send command"
+                                Margin="4,0" />
+                    </StackPanel>
+
+                    <StackPanel>
+                        <TextBlock Text="Connection" FontSize="22" FontWeight="SemiBold" Foreground="#F2F4F8" />
+                        <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                            <Border Background="#2D3540" CornerRadius="4" Padding="8,3" Margin="0,0,6,0">
+                                <TextBlock Text="{Binding ProtocolName}" Foreground="#B9C7D8" FontSize="12" />
+                            </Border>
+                            <Border Background="#2D3540" CornerRadius="4" Padding="8,3" Margin="0,0,6,0">
+                                <TextBlock Text="{Binding ModeName}" Foreground="#B9C7D8" FontSize="12" />
+                            </Border>
+                            <Border Background="#2D3540" CornerRadius="4" Padding="8,3">
+                                <TextBlock Text="{Binding EndpointName}" Foreground="#B9C7D8" FontSize="12" />
+                            </Border>
+                        </StackPanel>
+                    </StackPanel>
+                </DockPanel>
 
                 <Grid Grid.Row="1">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="25" />
-                        <RowDefinition Height="*" />
-                        <RowDefinition Height="25" />
-                    </Grid.RowDefinitions>
+                    <Grid.InputBindings>
+                        <KeyBinding Key="Enter" Modifiers="Control" Command="{Binding SendCommand}" />
+                    </Grid.InputBindings>
 
-                    <Grid Grid.Row="1">
-                        <Grid.InputBindings>
-                            <KeyBinding Key="Enter" Command="{Binding SendCommand}" />
-                        </Grid.InputBindings>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" MinWidth="250" />
+                        <ColumnDefinition Width="8" />
+                        <ColumnDefinition Width="*" MinWidth="250" />
+                    </Grid.ColumnDefinitions>
 
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="150" />
-                            <ColumnDefinition Width="300*" />
-                            <ColumnDefinition Width="150" />
-                        </Grid.ColumnDefinitions>
+                    <Border Background="#F7F9FC" BorderBrush="#46515F" BorderThickness="1" CornerRadius="5">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
 
-                        <UniformGrid Rows="2" VerticalAlignment="Top" Grid.Column="0">
+                            <DockPanel LastChildFill="False" Margin="10,8">
+                                <TextBlock Text="Command editor" FontWeight="SemiBold" Foreground="#18202A" />
+                                <Border DockPanel.Dock="Right" Background="#E6EBF1" CornerRadius="8" Padding="7,1">
+                                    <TextBlock Text="{Binding ConnectionStatus}" Foreground="#607080" FontSize="12" />
+                                </Border>
+                            </DockPanel>
 
-                            <Button x:Name="BtnOpen"
-                                    VerticalAlignment="Top"
-                                    Effect="{StaticResource ShadowDepth8}"
-                                    Command="{Binding OnOffCommand}"
-                                    CommandParameter="{Binding ElementName=BtnOpen}"
-                                    Style="{StaticResource OpenBtnStyle}" />
-
-                            <md:Badged Badge="{Binding BadgeCount, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
-                                       HorizontalAlignment="Center" 
-                                       FlowDirection="LeftToRight" 
-                                       BadgePlacementMode="BottomRight"
-                                       Margin="10,5"
-                                       BadgeBackground="DarkGray"
-                                       BadgeForeground="Black"
-                                       Style="{StaticResource MaterialDesignBadge}">
-                                <Button x:Name="BtnResponseCmd"
-                                        Height="55"
-                                        Width="100"
-                                        Background="Goldenrod"
-                                        md:ButtonAssist.CornerRadius="8"
-                                        BorderThickness="1.5"
-                                        BorderBrush="Gray"
-                                        Grid.Column="1"
-                                        Effect="{StaticResource ShadowDepth8}"
-                                        Command="{Binding ActiveFlipperCommand}"
-                                        Style="{StaticResource MaterialDesignFlatButton}">
-                                    <TextBlock Text="View Response" TextWrapping="Wrap" TextAlignment="Center" />
-                                </Button>
-                            </md:Badged>
-                        </UniformGrid>
-
-                        <Grid Grid.Column="1">
-                            <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="4" Padding="5">
-                                <md:Flipper md:ElevationAssist.Elevation="Dp0" 
-                                            IsFlipped="{Binding ActiveFlipper, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                            HorizontalAlignment="Stretch"
-                                            VerticalAlignment="Stretch"
-                                            MinWidth="300" MinHeight="200"
-                                            x:Name="FlipperTesto">
-                                    <md:Flipper.FrontContent>
-                                        <Grid Background="Transparent">
-                                            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
-                                                <TextBox x:Name="TxtCommandi"
-                                                         Text="{Binding Comandi, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                         FontSize="21"
-                                                         FontFamily="OCR A Extended"
-                                                         AcceptsReturn="True"
-                                                         AcceptsTab="False"
-                                                         TextWrapping="Wrap"
-                                                         Padding="15,15,0,0"
-                                                         MinWidth="{Binding ElementName=FlipperTesto, Path=ActualWidth}"
-                                                         Height="{Binding ElementName=FlipperTesto, Path=ActualHeight}"
-                                                         md:HintAssist.Hint="Scrivi o incolla comando"
-                                                         md:HintAssist.IsFloating="False"
-                                                         IsEnabled="{Binding IsConnection}">
-                                                    <TextBox.Style>
-                                                        <Style TargetType="{x:Type TextBox}" BasedOn="{StaticResource MaterialDesignOutlinedTextBox}">
-                                                            <Style.Triggers>
-                                                                <Trigger Property="IsEnabled" Value="False">
-                                                                    <Setter Property="Background" Value="LightGray" />
-                                                                </Trigger>
-                                                                <Trigger Property="IsEnabled" Value="True">
-                                                                    <Setter Property="Background" Value="WhiteSmoke" />
-                                                                </Trigger>
-                                                            </Style.Triggers>
-                                                        </Style>
-                                                    </TextBox.Style>
-                                                </TextBox>
-                                            </ScrollViewer>
-                                        </Grid>
-                                    </md:Flipper.FrontContent>
-                                    <md:Flipper.BackContent>
-                                        <Grid Background="Transparent">
-                                            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
-                                                <TextBox x:Name="TxtResponse"
-                                                         Text="{Binding ResponseComandi, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                         FontSize="21"
-                                                         FontFamily="OCR A Extended"
-                                                         AcceptsReturn="True"
-                                                         AcceptsTab="False"
-                                                         TextWrapping="Wrap"
-                                                         Padding="15,15,0,0"
-                                                         Background="WhiteSmoke"
-                                                         Width="{Binding ElementName=FlipperTesto, Path=ActualWidth}"
-                                                         Height="{Binding ElementName=FlipperTesto, Path=ActualHeight}"
-                                                         IsReadOnly="True">
-                                                    <TextBox.Style>
-                                                        <Style TargetType="{x:Type TextBox}" BasedOn="{StaticResource MaterialDesignOutlinedTextBox}" />
-                                                    </TextBox.Style>
-                                                </TextBox>
-                                            </ScrollViewer>
-                                        </Grid>
-                                    </md:Flipper.BackContent>
-                                </md:Flipper>
-                            </Border>
+                            <TextBox Grid.Row="1"
+                                     Text="{Binding Comandi, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                     AcceptsReturn="True"
+                                     AcceptsTab="True"
+                                     TextWrapping="NoWrap"
+                                     FontFamily="Consolas"
+                                     FontSize="16"
+                                     Padding="12"
+                                     BorderThickness="0"
+                                     Background="#FFFFFF"
+                                     Foreground="#141922"
+                                     VerticalScrollBarVisibility="Auto"
+                                     HorizontalScrollBarVisibility="Auto"
+                                     md:HintAssist.Hint="Command payload" />
                         </Grid>
+                    </Border>
 
-                        <UniformGrid Rows="2" Grid.Column="2" VerticalAlignment="Top">
+                    <GridSplitter Grid.Column="1"
+                                  Width="8"
+                                  HorizontalAlignment="Stretch"
+                                  Background="#20252B" />
 
-                            <Button x:Name="BtnSend"
-                                    Effect="{StaticResource ShadowDepth8}"
-                                    Command="{Binding SendCommand}"
-                                    Style="{StaticResource SendButtonStyle}" />
+                    <Border Grid.Column="2" Background="#101418" BorderBrush="#46515F" BorderThickness="1" CornerRadius="5">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
 
-                            <Button x:Name="BtnFile"
-                                    Effect="{StaticResource ShadowDepth8}"
-                                    Command="{Binding FileCommand}"
-                                    Style="{StaticResource FileButtonStyle}" />
+                            <DockPanel Margin="10,8">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="Response log" FontWeight="SemiBold" Foreground="#F2F4F8" />
+                                    <Border Background="#394554" CornerRadius="8" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Top">
+                                        <TextBlock Text="{Binding BadgeCount}" Foreground="#EAF0F8" FontSize="11" />
+                                    </Border>
+                                </StackPanel>
+                                <Button HorizontalAlignment="Right"
+                                        Command="{Binding ClearResponseCommand}"
+                                        Style="{StaticResource MaterialDesignIconButton}"
+                                        ToolTip="Clear response log"
+                                        Width="33"
+                                        Height="33">
+                                    <md:PackIcon Kind="Broom" Width="30" Height="30" Foreground="#DCE5EF" />
+                                </Button>
+                            </DockPanel>
 
-                        </UniformGrid>
-                    </Grid>
+                            <TextBox Grid.Row="1"
+                                     Text="{Binding ResponseComandi, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                     IsReadOnly="True"
+                                     AcceptsReturn="True"
+                                     TextWrapping="Wrap"
+                                     FontFamily="Consolas"
+                                     FontSize="14"
+                                     Padding="12"
+                                     BorderThickness="0"
+                                     Background="#101418"
+                                     Foreground="#DCE5EF"
+                                     VerticalScrollBarVisibility="Auto"
+                                     HorizontalScrollBarVisibility="Auto" />
+                        </Grid>
+                    </Border>
                 </Grid>
             </Grid>
-
         </Border>
     </Grid>
-
 </UserControl>

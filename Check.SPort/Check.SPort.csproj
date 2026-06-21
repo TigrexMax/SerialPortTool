@@ -19,14 +19,18 @@
 	</PropertyGroup>
 
 	<ItemGroup>
+		<None Remove="App.xaml.cs~RF7c34c0.TMP" />
+		<None Remove="Infrastructure\ServiceExtension.cs~RF5dcba8.TMP" />
 		<None Remove="Resources\DLL\CustomEngineering.CeFCom.dll" />
 		<None Remove="Resources\Image\home_sfondo_2.png" />
 		<None Remove="Resources\Image\Icon_Tool_2.ico" />
 	</ItemGroup>
 
 	<ItemGroup>
-		<PackageReference Include="MaterialDesignThemes" Version="5.0.0" />
-		<PackageReference Include="System.IO.Ports" Version="8.0.0" />
+		<PackageReference Include="MaterialDesignThemes" Version="5.3.2" />
+		<PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.9" />
+		<PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.9" />
+		<PackageReference Include="System.IO.Ports" Version="10.0.9" />
 	</ItemGroup>
 
 	<ItemGroup>

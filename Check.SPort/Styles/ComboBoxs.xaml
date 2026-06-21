@@ -20,7 +20,7 @@
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="BorderBrush" Value="Black" />
         <Setter Property="Foreground" Value="Black" />
-        <Setter Property="md:HintAssist.IsFloating" Value="{StaticResource TrueValue}" />
+        <Setter Property="md:HintAssist.IsFloating" Value="True" />
         <Setter Property="md:HintAssist.Foreground" Value="Black" />
         <Setter Property="ItemContainerStyle" Value="{StaticResource MaterialDesignComboBoxItemStyle}" />
         <Setter Property="Template" Value="{StaticResource MaterialDesignFloatingHintComboBoxTemplate}" />

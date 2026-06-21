@@ -180,11 +180,11 @@
                     </Border>
 
                     <ControlTemplate.Triggers>
-                        <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=UserControl}, Path=DataContext.IsConnection}" Value="{StaticResource TrueValue}">
+                        <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=UserControl}, Path=DataContext.IsConnection}" Value="True">
                             <Setter Property="Background" TargetName="BorderBtn" Value="Green" />
                             <Setter Property="Text" TargetName="TestoButton" Value="O N" />
                         </DataTrigger>
-                        <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=UserControl}, Path=DataContext.IsConnection}" Value="{StaticResource FalseValue}">
+                        <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=UserControl}, Path=DataContext.IsConnection}" Value="False">
                             <Setter Property="Background" TargetName="BorderBtn" Value="Crimson" />
                             <Setter Property="Text" TargetName="TestoButton" Value="O F F" />
                         </DataTrigger>
@@ -327,16 +327,13 @@
     </Style>
 
     <Style x:Key="BtnSearchCOM_Style" TargetType="{x:Type Button}">
-        <Setter Property="Height" Value="30" />
-        <Setter Property="Width" Value="100" />
+        <Setter Property="Height" Value="50" />
+        <Setter Property="Width" Value="50" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate x:Name="Btn3" TargetType="{x:Type Button}">
-                    <Border x:Name="Bord" Background="Goldenrod" BorderBrush="Black" BorderThickness="1.5" CornerRadius="3">
-                        <DockPanel HorizontalAlignment="Center">
-                            <md:PackIcon Kind="Search" VerticalAlignment="Center" Margin="3,0" />
-                            <TextBlock Text="Cerca-COM" VerticalAlignment="Center" FontSize="13" FontFamily="Tw Cen MT Condensed Extra Bold" />
-                        </DockPanel>
+                    <Border x:Name="Bord" Background="Goldenrod" BorderBrush="Black" BorderThickness="1.5" CornerRadius="10">
+                        <md:PackIcon Kind="Search" VerticalAlignment="Center" HorizontalAlignment="Center" Width="35" Height="35" />
                     </Border>
                 </ControlTemplate>
             </Setter.Value>
