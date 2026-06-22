@@ -1,5 +1,5 @@
-using Check.SPort.Models;
-using Check.SPort.Utilities;
+using Check.SPort.Domain.Helper;
+using Check.SPort.Domain.Models;
 
 namespace Check.SPort.ViewModel
 {

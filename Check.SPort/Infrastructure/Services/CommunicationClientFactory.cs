@@ -1,6 +1,6 @@
+using Check.SPort.Domain.Models;
 using Check.SPort.Infrastructure.Interfaces;
-using Check.SPort.Models;
-using static Check.SPort.Models.ClasseBaseEstensione;
+using static Check.SPort.Domain.Helper.ClasseBaseEstensione;
 
 namespace Check.SPort.Infrastructure.Services
 {

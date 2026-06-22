@@ -1,4 +1,4 @@
-using Check.SPort.Models;
+using Check.SPort.Domain.Models;
 
 namespace Check.SPort.Infrastructure.Interfaces
 {

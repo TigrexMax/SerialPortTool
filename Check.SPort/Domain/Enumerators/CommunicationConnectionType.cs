@@ -1,4 +1,4 @@
-namespace Check.SPort.Models
+namespace Check.SPort.Domain.Enumerators
 {
     public enum CommunicationConnectionType
     {

@@ -2,7 +2,7 @@ using Check.SPort.Infrastructure.Interfaces;
 using Microsoft.Win32;
 using System;
 using System.IO;
-using static Check.SPort.Models.ClasseBaseEstensione;
+using static Check.SPort.Domain.Helper.ClasseBaseEstensione;
 
 namespace Check.SPort.Infrastructure.Services
 {

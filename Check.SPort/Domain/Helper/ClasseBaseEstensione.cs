@@ -1,6 +1,6 @@
 using Custom.CeFCom;
 
-namespace Check.SPort.Models
+namespace Check.SPort.Domain.Helper
 {
     public static class ClasseBaseEstensione
     {

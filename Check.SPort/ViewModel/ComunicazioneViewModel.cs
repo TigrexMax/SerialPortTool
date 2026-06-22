@@ -1,5 +1,6 @@
+using Check.SPort.Domain.Helper;
+using Check.SPort.Domain.Models;
 using Check.SPort.Infrastructure.Interfaces;
-using Check.SPort.Models;
 using Check.SPort.Utilities;
 using System;
 using System.Collections.Generic;

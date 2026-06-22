@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Check.SPort.Models
+namespace Check.SPort.Domain.Models
 {
     public class ReceiptPreviewResult
     {

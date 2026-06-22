@@ -1,5 +1,5 @@
+using Check.SPort.Domain.Models;
 using Check.SPort.Infrastructure;
-using Check.SPort.Models;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using System.Threading.Tasks;

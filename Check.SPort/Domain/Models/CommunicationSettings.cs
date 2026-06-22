@@ -1,7 +1,8 @@
-using Check.SPort.Utilities;
-using static Check.SPort.Models.ClasseBaseEstensione;
+using Check.SPort.Domain.Enumerators;
+using Check.SPort.Domain.Helper;
+using static Check.SPort.Domain.Helper.ClasseBaseEstensione;
 
-namespace Check.SPort.Models
+namespace Check.SPort.Domain.Models
 {
     public class CommunicationSettings : BaseViewModel
     {
