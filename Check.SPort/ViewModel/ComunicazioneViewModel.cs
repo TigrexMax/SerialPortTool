@@ -1,5 +1,6 @@
+using Check.SPort.Shared.Mvvm;
+using Check.SPort.Domain.Models;
 using Check.SPort.Infrastructure.Interfaces;
-using Check.SPort.Models;
 using Check.SPort.Utilities;
 using System;
 using System.Collections.Generic;
@@ -17,6 +18,7 @@ namespace Check.SPort.ViewModel
         private readonly ICommunicationClientFactory _communicationClientFactory;
         private readonly ICommandFileService _commandFileService;
         private readonly INotificationService _notificationService;
+        private readonly IReceiptPreviewService _receiptPreviewService;
         private ICommunicationClient _communicationClient;
         private string _comandi;
         private string _responseComandi;
@@ -29,17 +31,20 @@ namespace Check.SPort.ViewModel
             CommunicationSettings settings,
             ICommunicationClientFactory communicationClientFactory,
             ICommandFileService commandFileService,
-            INotificationService notificationService)
+            INotificationService notificationService,
+            IReceiptPreviewService receiptPreviewService)
         {
             _settings = settings;
             _communicationClientFactory = communicationClientFactory;
             _commandFileService = commandFileService;
             _notificationService = notificationService;
+            _receiptPreviewService = receiptPreviewService;
 
             NameProtocol = $"Protocol set {_settings.Protocol}";
             NameMode = $"Mode set {(_settings.IsSeriale ? "Seriale" : "Ethernet")} ";
             SerialPortSettings = _settings.SerialPortSettings;
             EthernetSettings = _settings.EthernetSettings;
+            ReceiptPreview = new ReceiptPreviewViewModel(_receiptPreviewService);
 
             OnOffCommand = new AsyncRelayCommand(_ => ToggleConnectionAsync());
             OpenCommand = new AsyncRelayCommand(_ => OpenConnectionAsync(), _ => !IsConnection);
@@ -68,6 +73,7 @@ namespace Check.SPort.ViewModel
             {
                 _comandi = value;
                 OnPropertyChanged(nameof(Comandi));
+                ReceiptPreview.UpdatePreview(_settings.Protocol, _comandi);
                 CommandManager.InvalidateRequerySuggested();
             }
         }
@@ -122,6 +128,7 @@ namespace Check.SPort.ViewModel
 
         public string NameProtocol { get; }
         public string NameMode { get; }
+        public ReceiptPreviewViewModel ReceiptPreview { get; }
         public string ProtocolName => _settings.Protocol;
         public string ModeName => _settings.IsSeriale ? "Serial" : "Ethernet";
         public string ConnectionStatus => IsConnection ? "Connected" : "Disconnected";

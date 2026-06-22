@@ -1,11 +1,11 @@
-using Check.SPort.Utilities;
+using Check.SPort.Shared.Mvvm;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO.Ports;
 using System.Linq;
 
-namespace Check.SPort.Models
+namespace Check.SPort.Domain.Models
 {
     public class SerialPortParams : BaseViewModel
     {

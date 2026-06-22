@@ -12,6 +12,8 @@
              d:DataContext="{d:DesignInstance vm:ReceiptPreviewViewModel}">
 
     <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibilityConverter" />
+
         <!-- Ombra -->
         <DropShadowEffect x:Key="DropShadow" BlurRadius="8" ShadowDepth="4" Color="Gray"/>
 
@@ -42,6 +44,7 @@
                 <RowDefinition Height="auto" />
                 <RowDefinition Height="*" />
                 <RowDefinition Height="auto" />
+                <RowDefinition Height="auto" />
             </Grid.RowDefinitions>
 
             <!-- Perforazione superiore -->
@@ -53,8 +56,7 @@
             <ScrollViewer VerticalScrollBarVisibility="Auto" 
                           Background="White" 
                           Padding="15"
-                          Grid.Row="1"
-                          Height="400">
+                          Grid.Row="1">
                 <ItemsControl ItemsSource="{Binding Lines}" HorizontalAlignment="Center">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
@@ -72,6 +74,25 @@
             <Border Grid.Row="2" Height="10" 
                     DockPanel.Dock="Bottom"
                     Background="{StaticResource PerforationBrush}" />
+
+            <Border Grid.Row="3"
+                    Background="#FFF8E1"
+                    BorderBrush="#D6A400"
+                    BorderThickness="0,1,0,0"
+                    Padding="10,6"
+                    Visibility="{Binding HasDiagnostics, Converter={StaticResource BoolToVisibilityConverter}}">
+                <ItemsControl ItemsSource="{Binding Diagnostics}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding}"
+                                       FontFamily="Consolas"
+                                       FontSize="11"
+                                       Foreground="#5C4400"
+                                       TextWrapping="Wrap" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Border>
         </Grid>
     </Border>
 

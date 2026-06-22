@@ -2,7 +2,7 @@
 using System.Net;
 using System.Windows.Controls;
 
-namespace Check.SPort.Helper
+namespace Check.SPort.ValidationRules
 {
     public class IPAddressValidator : ValidationRule
     {

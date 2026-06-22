@@ -6,7 +6,6 @@
         xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
         xmlns:sm="clr-namespace:System;assembly=mscorlib"
         xmlns:vm="clr-namespace:Check.SPort.ViewModel"
-        xmlns:helper="clr-namespace:Check.SPort.Helper"
         xmlns:util="clr-namespace:Check.SPort.Utilities"
         mc:Ignorable="d"
         FontFamily="Segoe UI"

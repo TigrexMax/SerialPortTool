@@ -1,5 +1,6 @@
+using Check.SPort.Shared.Mvvm;
+using Check.SPort.Domain.Models;
 using Check.SPort.Infrastructure.Interfaces;
-using Check.SPort.Models;
 using Check.SPort.Utilities;
 using Custom.CeFCom.Enums;
 using Custom.CeFCom.PrinterCodePages;

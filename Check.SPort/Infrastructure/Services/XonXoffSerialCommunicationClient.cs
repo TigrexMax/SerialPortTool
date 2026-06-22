@@ -1,5 +1,5 @@
+using Check.SPort.Domain.Models;
 using Check.SPort.Infrastructure.Interfaces;
-using Check.SPort.Models;
 using System;
 using System.Collections.Generic;
 using System.IO.Ports;

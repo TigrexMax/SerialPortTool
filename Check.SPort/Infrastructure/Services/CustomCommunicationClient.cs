@@ -1,12 +1,12 @@
+using Check.SPort.Domain.Models;
+using Check.SPort.Infrastructure.Extensions;
 using Check.SPort.Infrastructure.Interfaces;
-using Check.SPort.Models;
 using Custom.CeFCom;
 using Custom.CeFCom.Enums;
 using Custom.CeFCom.PrinterCodePages;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using static Check.SPort.Models.ClasseBaseEstensione;
 
 namespace Check.SPort.Infrastructure.Services
 {

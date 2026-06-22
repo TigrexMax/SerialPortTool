@@ -1,6 +1,6 @@
-using Check.SPort.Utilities;
+using Check.SPort.Shared.Mvvm;
 
-namespace Check.SPort.Models
+namespace Check.SPort.Domain.Models
 {
     public class EthernetParams : BaseViewModel
     {
