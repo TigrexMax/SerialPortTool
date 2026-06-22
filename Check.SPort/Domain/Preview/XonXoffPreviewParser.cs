@@ -1,9 +1,9 @@
-using Check.SPort.Domain.Enumerators;
-using static Check.SPort.Domain.Helper.BaseProtocolParse;
+using Check.SPort.Domain.Models;
+using static Check.SPort.Domain.Preview.BaseProtocolParse;
 
-namespace Check.SPort.Domain.Models
+namespace Check.SPort.Domain.Preview
 {
-    public sealed class XonXoffPreviewParser
+    internal sealed class XonXoffPreviewParser
     {
         public ReceiptPreviewResult Parse(string payload)
         {

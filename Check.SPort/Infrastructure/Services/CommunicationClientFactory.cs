@@ -1,6 +1,6 @@
+using Check.SPort.Domain.Constants;
 using Check.SPort.Domain.Models;
 using Check.SPort.Infrastructure.Interfaces;
-using static Check.SPort.Domain.Helper.ClasseBaseEstensione;
 
 namespace Check.SPort.Infrastructure.Services
 {
@@ -10,9 +10,9 @@ namespace Check.SPort.Infrastructure.Services
         {
             return settings.Protocol switch
             {
-                Costanti.XonXoff or Costanti.XonXoff_NoEcho when settings.IsSeriale => new XonXoffSerialCommunicationClient(settings.SerialPortSettings),
-                Costanti.XonXoff or Costanti.XonXoff_NoEcho when settings.IsEthernet => new XonXoffEthernetCommunicationClient(settings.EthernetSettings),
-                Costanti.Custom or Costanti.Custom_DLL => new CustomCommunicationClient(settings),
+                ProtocolConstants.XonXoff or ProtocolConstants.XonXoffNoEcho when settings.IsSeriale => new XonXoffSerialCommunicationClient(settings.SerialPortSettings),
+                ProtocolConstants.XonXoff or ProtocolConstants.XonXoffNoEcho when settings.IsEthernet => new XonXoffEthernetCommunicationClient(settings.EthernetSettings),
+                ProtocolConstants.Custom or ProtocolConstants.CustomDll => new CustomCommunicationClient(settings),
                 _ => new NullCommunicationClient()
             };
         }

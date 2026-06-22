@@ -1,8 +1,6 @@
-using Check.SPort.Domain.Enumerators;
-
-namespace Check.SPort.Domain.Models
+namespace Check.SPort.Domain.Preview
 {
-    public sealed class XonXoffPendingFields
+    internal sealed class XonXoffPendingFields
     {
         public decimal? QuantityOrPercent { get; set; }
         public decimal? Value { get; set; }

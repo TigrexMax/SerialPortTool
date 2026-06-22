@@ -1,12 +1,12 @@
-using Check.SPort.Domain.Enumerators;
+using Check.SPort.Domain.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using static Check.SPort.Domain.Helper.BaseProtocolParse;
+using static Check.SPort.Domain.Preview.BaseProtocolParse;
 
-namespace Check.SPort.Domain.Models
+namespace Check.SPort.Domain.Preview
 {
-    public sealed class CustomPreviewParser
+    internal sealed class CustomPreviewParser
     {
         public ReceiptPreviewResult Parse(string payload)
         {

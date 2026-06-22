@@ -1,6 +1,6 @@
+using Check.SPort.Domain.Constants;
 using Check.SPort.Domain.Enumerators;
-using Check.SPort.Domain.Helper;
-using static Check.SPort.Domain.Helper.ClasseBaseEstensione;
+using Check.SPort.Shared.Mvvm;
 
 namespace Check.SPort.Domain.Models
 {
@@ -8,10 +8,10 @@ namespace Check.SPort.Domain.Models
     {
         public static string[] SupportedProtocols { get; } =
         [
-            Costanti.XonXoff,
-            Costanti.XonXoff_NoEcho,
-            Costanti.Custom,
-            Costanti.Custom_DLL
+            ProtocolConstants.XonXoff,
+            ProtocolConstants.XonXoffNoEcho,
+            ProtocolConstants.Custom,
+            ProtocolConstants.CustomDll
         ];
 
         private string _protocol;
@@ -97,7 +97,7 @@ namespace Check.SPort.Domain.Models
         {
             SerialPortSettings.RefreshFormValues();
             EthernetSettings.RefreshFormValues();
-            Protocol = Costanti.Custom;
+            Protocol = ProtocolConstants.Custom;
             ConnectionType = CommunicationConnectionType.Ethernet;
         }
     }

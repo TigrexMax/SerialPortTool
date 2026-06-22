@@ -1,8 +1,8 @@
+using Check.SPort.Domain.Constants;
 using Check.SPort.Infrastructure.Interfaces;
 using Microsoft.Win32;
 using System;
 using System.IO;
-using static Check.SPort.Domain.Helper.ClasseBaseEstensione;
 
 namespace Check.SPort.Infrastructure.Services
 {
@@ -23,8 +23,8 @@ namespace Check.SPort.Infrastructure.Services
         {
             return protocol switch
             {
-                Costanti.Custom or Costanti.Custom_DLL => "Designer file (*.dsf)|*.dsf|All files (*.*)|*.*",
-                Costanti.XonXoff or Costanti.XonXoff_NoEcho => "Text files (*.txt)|*.txt|All files (*.*)|*.*",
+                ProtocolConstants.Custom or ProtocolConstants.CustomDll => "Designer file (*.dsf)|*.dsf|All files (*.*)|*.*",
+                ProtocolConstants.XonXoff or ProtocolConstants.XonXoffNoEcho => "Text files (*.txt)|*.txt|All files (*.*)|*.*",
                 _ => "All files (*.*)|*.*"
             };
         }

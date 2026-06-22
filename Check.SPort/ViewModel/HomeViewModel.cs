@@ -1,4 +1,4 @@
-using Check.SPort.Domain.Helper;
+using Check.SPort.Shared.Mvvm;
 using Check.SPort.Domain.Models;
 
 namespace Check.SPort.ViewModel

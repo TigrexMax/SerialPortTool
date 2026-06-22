@@ -1,6 +1,7 @@
+using Check.SPort.Domain.Constants;
 using Check.SPort.Domain.Models;
+using Check.SPort.Domain.Preview;
 using Check.SPort.Infrastructure.Interfaces;
-using static Check.SPort.Domain.Helper.ClasseBaseEstensione;
 
 namespace Check.SPort.Infrastructure.Services
 {
@@ -15,8 +16,8 @@ namespace Check.SPort.Infrastructure.Services
 
             return protocol switch
             {
-                Costanti.XonXoff or Costanti.XonXoff_NoEcho => new XonXoffPreviewParser().Parse(commandPayload),
-                Costanti.Custom or Costanti.Custom_DLL => new CustomPreviewParser().Parse(commandPayload),
+                ProtocolConstants.XonXoff or ProtocolConstants.XonXoffNoEcho => new XonXoffPreviewParser().Parse(commandPayload),
+                ProtocolConstants.Custom or ProtocolConstants.CustomDll => new CustomPreviewParser().Parse(commandPayload),
                 _ => new ReceiptPreviewResult(["Protocollo non supportato per la preview."], [])
             };
         }

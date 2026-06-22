@@ -1,12 +1,11 @@
-﻿using Check.SPort.Domain.Enumerators;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 
-namespace Check.SPort.Domain.Helper
+namespace Check.SPort.Domain.Preview
 {
-    public static class BaseProtocolParse
+    internal static class BaseProtocolParse
     {
         public static IEnumerable<string> SplitLines(string payload)
         {

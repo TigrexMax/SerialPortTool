@@ -1,7 +1,7 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 
-namespace Check.SPort.Domain.Helper
+namespace Check.SPort.Shared.Mvvm
 {
     public abstract class BaseViewModel : INotifyPropertyChanged
     {
