@@ -2,26 +2,37 @@
 
 Protocol Connection e' un tool desktop WPF per sviluppo, test e diagnostica della comunicazione con casse RT e periferiche POS/fiscali.
 
-Il tool nasce per inviare e verificare comandi `XonXoff` e `Custom` verso dispositivi raggiungibili tramite porta seriale COM o connessione Ethernet/TCP. L'obiettivo e' fornire uno strumento operativo per provare payload, file comando, risposte e comportamento dei protocolli durante lo sviluppo o il collaudo.
+Il tool permette di preparare, visualizzare, inviare e verificare comandi `XonXoff` e `Custom` verso dispositivi raggiungibili tramite porta seriale COM o connessione Ethernet/TCP. L'obiettivo e' offrire uno strumento operativo per collaudo, debug dei payload, verifica delle risposte e primo controllo visuale dei comandi prima dell'invio.
 
 ## Stato attuale
 
-- Applicazione WPF su `.NET 8` per Windows.
+- Applicazione WPF per Windows su `.NET 8`.
+- Target framework: `net8.0-windows10.0.22621.0`.
+- Versione progetto: `2.1.2`.
+- Assembly prodotto: `ProtocolConnection`.
 - UI basata su `MaterialDesignThemes`.
 - Avvio applicazione tramite `Microsoft.Extensions.Hosting`.
 - Dependency Injection centralizzata in `Infrastructure/ServiceExtension.cs`.
 - Configurazione di comunicazione centralizzata in `CommunicationSettings`.
-- Client di comunicazione separati per protocollo/modalita'.
-- Supporto attuale a:
-  - `XonXoff`
-  - `XonXoff NoEcho`
-  - `Custom`
-  - `Custom DLL`
-- Modalita' di connessione:
-  - Serial COM
-  - Ethernet/TCP
+- Client di comunicazione separati per protocollo e modalita'.
+- Anteprima comandi integrata nella schermata `Connection`.
+- Parser anteprima dedicati per protocolli `Custom` e `XonXoff`.
 - DLL proprietaria inclusa per protocollo Custom:
   - `Check.SPort/Resources/DLL/CustomEngineering.CeFCom.dll`
+
+## Protocolli supportati
+
+Protocolli selezionabili:
+
+- `XonXoff`
+- `XonXoff NoEcho`
+- `Custom`
+- `Custom DLL`
+
+Modalita' di connessione:
+
+- Serial COM
+- Ethernet/TCP
 
 ## Funzionalita'
 
@@ -79,14 +90,57 @@ Permette di:
 - aprire e chiudere la connessione;
 - visualizzare protocollo, modalita' ed endpoint correnti;
 - scrivere comandi manualmente;
-- inviare comandi;
 - caricare comandi da file;
+- visualizzare una preview testuale dei comandi;
+- inviare comandi;
 - leggere le risposte;
 - pulire il log risposte.
 
 Scorciatoia tastiera:
 
 - `Ctrl + Enter`: invia il contenuto dell'editor comandi.
+
+## Anteprima comandi
+
+L'anteprima e' pensata come primo controllo visuale prima dell'invio al registratore. Non sostituisce il comportamento firmware della cassa, ma aiuta a capire se il payload produce righe, importi, pagamenti e chiusure coerenti.
+
+Componenti principali:
+
+- `ReceiptPreviewControl`
+- `ReceiptPreviewViewModel`
+- `IReceiptPreviewService`
+- `ReceiptPreviewService`
+- `ReceiptPreviewResult`
+- parser in `Domain/Preview`
+
+La preview attualmente gestisce:
+
+- righe di vendita Custom e XonXoff;
+- quantita' e importi espliciti;
+- subtotali;
+- pagamenti principali;
+- pagamenti non riscossi/sospesi quando identificabili;
+- modificatori XonXoff principali, incluso `16M` come `GIA' PAGATO`;
+- sconti/maggiorazioni Custom e XonXoff quando la base di calcolo e' disponibile;
+- documenti multipli nello stesso payload;
+- apertura e chiusura documento;
+- documenti di vendita;
+- documenti di reso;
+- documenti di annullo;
+- fatture;
+- note di credito;
+- riferimenti documento quando presenti nel comando.
+
+La preview non cerca di simulare:
+
+- configurazione reale dei reparti;
+- aliquote IVA;
+- intestazione fiscale;
+- descrizioni programmate;
+- prezzi prefissati non presenti nel comando;
+- regole firmware specifiche del modello.
+
+I comandi non visualizzabili come riga scontrino vengono mostrati come azioni o inseriti nei diagnostics della preview.
 
 ## File comando supportati
 
@@ -100,7 +154,7 @@ Il contenuto del file viene caricato nell'editor comandi e puo' essere inviato d
 
 ## Architettura
 
-La soluzione e' organizzata intorno a MVVM, servizi applicativi e client di comunicazione.
+La soluzione e' organizzata intorno a MVVM, servizi applicativi, client di comunicazione e dominio separato per configurazione/protocolli.
 
 ### Avvio applicazione
 
@@ -126,7 +180,8 @@ Registrazioni principali:
 - servizi applicativi come singleton;
 - `NavigationViewModel` come singleton;
 - ViewModel pagina come transient;
-- factory `Func<TViewModel>` per creare le pagine dalla navigazione.
+- factory `Func<TViewModel>` per creare le pagine dalla navigazione;
+- `IReceiptPreviewService` come singleton.
 
 ### Navigazione
 
@@ -150,7 +205,7 @@ Quando la view corrente implementa `IDisposable`, viene disposta al cambio pagin
 - parametri seriali;
 - parametri Ethernet.
 
-I protocolli esposti in UI sono definiti in `CommunicationSettings.SupportedProtocols`.
+I protocolli esposti in UI sono definiti tramite `ProtocolConstants` e `CommunicationSettings.SupportedProtocols`.
 
 ### Client di comunicazione
 
@@ -219,37 +274,54 @@ Check.SPort/
   App.xaml.cs
   MainWindow.xaml
   MainWindow.xaml.cs
+  Converters/
+    IsGreaterThanConverter.cs
+    IsLessThanConverter.cs
+  Domain/
+    Constants/
+      ProtocolConstants.cs
+    Enumerators/
+      CommunicationConnectionType.cs
+    Models/
+      CommunicationSettings.cs
+      EthernetParams.cs
+      ReceiptPreviewResult.cs
+      SerialPortParams.cs
+    Preview/
+      BaseProtocolParse.cs
+      CustomPreviewParser.cs
+      PaymentCategory.cs
+      PendingDocumentReferenceTarget.cs
+      ReceiptPreviewBuilder.cs
+      XonXoffPendingFields.cs
+      XonXoffPreviewParser.cs
   Infrastructure/
+    Extensions/
+      CeFComExtensions.cs
     Interfaces/
     Services/
     ServiceExtension.cs
-  Models/
-    CommunicationSettings.cs
-    CommunicationConnectionType.cs
-    SerialPortParams.cs
-    EthernetParams.cs
-    ClasseBaseEstensione.cs
+  Shared/
+    Mvvm/
+      BaseViewModel.cs
   Utilities/
-    BaseViewModel.cs
-    RelayCommand.cs
     AsyncRelayCommand.cs
+    RelayCommand.cs
     SnackbarService.cs
+  ValidationRules/
+    IPAddressValidator.cs
+  View/
+    HomeView.xaml
+    SettingsView.xaml
+    ComunicazioneView.xaml
+    ReceiptPreviewControl.xaml
   ViewModel/
     NavigationViewModel.cs
     HomeViewModel.cs
     SettingsViewModel.cs
     ComunicazioneViewModel.cs
     ReceiptPreviewViewModel.cs
-  View/
-    HomeView.xaml
-    SettingsView.xaml
-    ComunicazioneView.xaml
-    ReceiptPreviewControl.xaml
   Styles/
-    Buttons.xaml
-    ComboBoxs.xaml
-    Pages.xaml
-    TextBlock.xaml
   Resources/
     DLL/
     Image/
@@ -293,10 +365,11 @@ dotnet build .\Check.SPort\Check.SPort.sln --no-restore /p:UseAppHost=false
 4. Configurare parametri seriali o Ethernet.
 5. Salvare le impostazioni.
 6. Entrare in `Connection`.
-7. Aprire la connessione.
-8. Scrivere o caricare comandi da file.
-9. Inviare i comandi.
-10. Verificare il response log.
+7. Scrivere o caricare comandi da file.
+8. Controllare la preview.
+9. Aprire la connessione.
+10. Inviare i comandi.
+11. Verificare il response log.
 
 ## Estensione a nuovi protocolli
 
@@ -307,7 +380,9 @@ Per aggiungere un nuovo protocollo, ad esempio Epson:
 3. creare un nuovo client che implementa `ICommunicationClient`;
 4. aggiornare `CommunicationClientFactory`;
 5. aggiungere eventuale filtro file in `CommandFileService`;
-6. se necessario, estendere la UI Settings con opzioni specifiche.
+6. aggiungere un parser preview se il protocollo deve essere visualizzato;
+7. aggiornare `ReceiptPreviewService`;
+8. se necessario, estendere la UI Settings con opzioni specifiche.
 
 L'architettura attuale e' pensata per evitare modifiche dirette alla ViewModel principale quando si introduce un nuovo protocollo.
 
@@ -316,5 +391,6 @@ L'architettura attuale e' pensata per evitare modifiche dirette alla ViewModel p
 - La configurazione e' in memoria: non viene ancora persistita su file o registro.
 - La validazione formale di IP, porta e porta COM e' ancora minimale.
 - Il response log non include ancora timestamp o livelli log.
+- La preview e' volutamente operativa e non fiscale: visualizza cio' che si puo' ricostruire dal payload.
+- Reparti, aliquote, descrizioni programmate, prezzi prefissati e regole firmware non vengono simulati.
 - La gestione Epson e altri protocolli e' prevista come estensione futura.
-- `ReceiptPreviewControl` e `ReceiptPreviewViewModel` sono presenti ma non fanno ancora parte del flusso operativo principale di comunicazione.
