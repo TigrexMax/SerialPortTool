@@ -23,6 +23,12 @@
             <Setter Property="md:ComboBoxAssist.MaxLength" Value="0" />
             <Setter Property="md:TextFieldAssist.HasFilledTextField" Value="True" />
             <Setter Property="md:TextFieldAssist.TextFieldCornerRadius" Value="5" />
+            <Style.Triggers>
+                <Trigger Property="Validation.HasError" Value="True">
+                    <Setter Property="ToolTip"
+                            Value="{Binding RelativeSource={RelativeSource Self}, Path=(Validation.Errors)[0].ErrorContent}" />
+                </Trigger>
+            </Style.Triggers>
         </Style>
 
         <Style x:Key="SettingsTextBox" TargetType="{x:Type TextBox}" BasedOn="{StaticResource MaterialDesignOutlinedTextBox}">
@@ -33,6 +39,12 @@
             <Setter Property="md:HintAssist.Foreground" Value="#AEBBCC" />
             <Setter Property="md:TextFieldAssist.HasFilledTextField" Value="True" />
             <Setter Property="md:TextFieldAssist.TextFieldCornerRadius" Value="5" />
+            <Style.Triggers>
+                <Trigger Property="Validation.HasError" Value="True">
+                    <Setter Property="ToolTip"
+                            Value="{Binding RelativeSource={RelativeSource Self}, Path=(Validation.Errors)[0].ErrorContent}" />
+                </Trigger>
+            </Style.Triggers>
         </Style>
     </UserControl.Resources>
 
@@ -98,7 +110,7 @@
                                     </Grid.ColumnDefinitions>
 
                                     <ComboBox ItemsSource="{Binding SerialPorts}"
-                                              SelectedValue="{Binding SettingReg.SerialPortSettings.PortName}"
+                                              SelectedValue="{Binding SettingReg.SerialPortSettings.PortName, ValidatesOnDataErrors=True}"
                                               Style="{StaticResource SettingsComboBox}"
                                               md:HintAssist.Hint="COM port" />
 
@@ -179,18 +191,16 @@
                                          Margin="0,0,0,10"
                                          Style="{StaticResource MaterialDesignDarkRadioButton}" />
 
-                            <TextBox x:Name="TxtIpAdress"
+                            <TextBox
                                      Margin="0,0,0,8"
-                                     Text="{Binding SettingReg.EthernetSettings.IpAddress, UpdateSourceTrigger=PropertyChanged}"
+                                     Text="{Binding SettingReg.EthernetSettings.IpAddress, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
                                      Style="{StaticResource SettingsTextBox}"
                                      md:HintAssist.Hint="IP address"
-                                     PreviewTextInput="TxtIpAdress_PreviewTextInput"
                                      Grid.Row="1" />
 
-                            <TextBox Text="{Binding SettingReg.EthernetSettings.Port, UpdateSourceTrigger=PropertyChanged}"
+                            <TextBox Text="{Binding SettingReg.EthernetSettings.PortText, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
                                      Style="{StaticResource SettingsTextBox}"
                                      md:HintAssist.Hint="TCP port"
-                                     MaxLength="5"
                                      Grid.Row="2"/>
 
                         </Grid>

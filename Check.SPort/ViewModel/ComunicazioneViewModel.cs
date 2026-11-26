@@ -4,6 +4,8 @@ using Check.SPort.Infrastructure.Interfaces;
 using Check.SPort.Utilities;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
+using System.Net.Sockets;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Input;
@@ -46,13 +48,17 @@ namespace Check.SPort.ViewModel
             EthernetSettings = _settings.EthernetSettings;
             ReceiptPreview = new ReceiptPreviewViewModel(_receiptPreviewService);
 
-            OnOffCommand = new AsyncRelayCommand(_ => ToggleConnectionAsync());
-            OpenCommand = new AsyncRelayCommand(_ => OpenConnectionAsync(), _ => !IsConnection);
+            OnOffCommand = new AsyncRelayCommand(_ => ToggleConnectionAsync(), _ => IsConnection || CanOpenConnection);
+            OpenCommand = new AsyncRelayCommand(_ => OpenConnectionAsync(), _ => CanOpenConnection);
             CloseCommand = new AsyncRelayCommand(_ => CloseConnectionAsync(), _ => IsConnection);
             SendCommand = new AsyncRelayCommand(_ => SendCommandForProtocolAsync(), _ => IsConnection && !string.IsNullOrWhiteSpace(Comandi));
             FileCommand = new RelayCommand(_ => OpenFileForComandi(), _ => IsConnection);
             ActiveFlipperCommand = new RelayCommand(_ => ActiveFlipper = !ActiveFlipper);
             ClearResponseCommand = new RelayCommand(_ => ResponseComandi = string.Empty);
+
+            _settings.PropertyChanged += ConnectionSettingsChanged;
+            SerialPortSettings.PropertyChanged += ConnectionSettingsChanged;
+            EthernetSettings.PropertyChanged += ConnectionSettingsChanged;
         }
 
         #region Commands
@@ -135,14 +141,29 @@ namespace Check.SPort.ViewModel
         public string EndpointName => _settings.IsSeriale
             ? string.IsNullOrWhiteSpace(SerialPortSettings.PortName) ? "No COM selected" : SerialPortSettings.PortName
             : $"{EthernetSettings.IpAddress}:{EthernetSettings.Port}";
+        public string ConnectionError => _settings.GetConnectionError(_settings.ConnectionType, _settings.Protocol);
+        private bool CanOpenConnection => !IsConnection && ConnectionError == null;
+
         public SerialPortParams SerialPortSettings { get; }
         public EthernetParams EthernetSettings { get; }
         #endregion Binding
 
         #region Methods
 
+        private void ConnectionSettingsChanged(object sender, PropertyChangedEventArgs e)
+        {
+            OnPropertyChanged(nameof(ConnectionError));
+            OnPropertyChanged(nameof(EndpointName));
+            OnPropertyChanged(nameof(ProtocolName));
+            OnPropertyChanged(nameof(ModeName));
+            CommandManager.InvalidateRequerySuggested();
+        }
+
         public void Dispose()
         {
+            _settings.PropertyChanged -= ConnectionSettingsChanged;
+            SerialPortSettings.PropertyChanged -= ConnectionSettingsChanged;
+            EthernetSettings.PropertyChanged -= ConnectionSettingsChanged;
             DisposeCommunicationClient();
         }
 
@@ -160,18 +181,37 @@ namespace Check.SPort.ViewModel
 
         private async Task OpenConnectionAsync()
         {
+            if (!CanOpenConnection)
+            {
+                return;
+            }
+
             try
             {
                 DisposeCommunicationClient();
                 _communicationClient = _communicationClientFactory.Create(_settings);
                 _communicationClient.MessageReceived += CommunicationClient_MessageReceived;
                 await _communicationClient.OpenAsync();
-                IsConnection = _communicationClient.IsConnected;
+                if (!_communicationClient.IsConnected)
+                {
+                    throw new InvalidOperationException("Il client non ha aperto la connessione.");
+                }
+
+                IsConnection = true;
             }
             catch (Exception ex)
             {
                 IsConnection = false;
-                _notificationService.ShowMessage($"Error opening connection for [{_settings.Protocol}]: {ex.Message}.");
+                DisposeCommunicationClient();
+                string reason = ex switch
+                {
+                    UnauthorizedAccessException when _settings.IsSeriale => "Porta COM occupata o accesso negato.",
+                    SocketException { SocketErrorCode: SocketError.ConnectionRefused } => "Connessione rifiutata dal dispositivo.",
+                    SocketException { SocketErrorCode: SocketError.HostUnreachable or SocketError.NetworkUnreachable } => "Dispositivo o rete non raggiungibile.",
+                    SocketException { SocketErrorCode: SocketError.TimedOut } or TimeoutException => "Il dispositivo non ha risposto entro il tempo previsto.",
+                    _ => ex.Message
+                };
+                _notificationService.ShowMessage($"Apertura di {EndpointName} fallita: {reason}");
             }
         }
 

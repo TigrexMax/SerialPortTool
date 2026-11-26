@@ -49,6 +49,20 @@
 
                     <StackPanel>
                         <TextBlock Text="Connection" FontSize="22" FontWeight="SemiBold" Foreground="#F2F4F8" />
+                        <TextBlock Text="{Binding ConnectionError}" Foreground="#FFB4AB" TextWrapping="Wrap">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding ConnectionError}" Value="{x:Null}">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding IsConnection}" Value="True">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
                         <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
                             <Border Background="#2D3540" CornerRadius="4" Padding="8,3" Margin="0,0,6,0">
                                 <TextBlock Text="{Binding ProtocolName}" Foreground="#B9C7D8" FontSize="12" />

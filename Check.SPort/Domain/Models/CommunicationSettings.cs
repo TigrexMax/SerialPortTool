@@ -1,6 +1,7 @@
 using Check.SPort.Domain.Constants;
 using Check.SPort.Domain.Enumerators;
 using Check.SPort.Shared.Mvvm;
+using System;
 
 namespace Check.SPort.Domain.Models
 {
@@ -91,6 +92,21 @@ namespace Check.SPort.Domain.Models
                     ConnectionType = CommunicationConnectionType.None;
                 }
             }
+        }
+
+        public string GetConnectionError(CommunicationConnectionType connectionType, string protocol)
+        {
+            if (!Array.Exists(SupportedProtocols, supported => supported == protocol))
+            {
+                return "Seleziona un protocollo supportato.";
+            }
+
+            return connectionType switch
+            {
+                CommunicationConnectionType.Serial => SerialPortSettings.Error,
+                CommunicationConnectionType.Ethernet => EthernetSettings.Error,
+                _ => "Seleziona una modalità di connessione."
+            };
         }
 
         public void Reset()

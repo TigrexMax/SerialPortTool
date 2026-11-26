@@ -1,10 +1,12 @@
 using Check.SPort.Shared.Mvvm;
 using Check.SPort.Domain.Models;
+using Check.SPort.Domain.Enumerators;
 using Check.SPort.Infrastructure.Interfaces;
 using Check.SPort.Utilities;
 using Custom.CeFCom.Enums;
 using Custom.CeFCom.PrinterCodePages;
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO.Ports;
 using System.Linq;
@@ -44,7 +46,7 @@ namespace Check.SPort.ViewModel
             SelectedProtocolConnection = SettingReg.Protocollo;
 
             SearchPortCOMCommand = new RelayCommand(SearchPortCOM);
-            SaveCommand = new RelayCommand(SaveSetting);
+            SaveCommand = new RelayCommand(SaveSetting, _ => SettingReg.GetConnectionError(SelectedConnectionType, SelectedProtocolConnection) == null);
             ResetSettingsCommand = new RelayCommand(RefreshSettingsCassa);
 
             ProtocolConnections = new ObservableCollection<string>(CommunicationSettings.SupportedProtocols);
@@ -80,6 +82,7 @@ namespace Check.SPort.ViewModel
             {
                 _isSeriale = value;
                 OnPropertyChanged(nameof(IsSerial));
+                CommandManager.InvalidateRequerySuggested();
             }
         }
 
@@ -90,6 +93,7 @@ namespace Check.SPort.ViewModel
             {
                 _isEthernet = value;
                 OnPropertyChanged(nameof(IsEthernet));
+                CommandManager.InvalidateRequerySuggested();
             }
         }
 
@@ -130,6 +134,7 @@ namespace Check.SPort.ViewModel
             {
                 _selectedProtocolConnection = value;
                 OnPropertyChanged(nameof(SelectedProtocolConnection));
+                CommandManager.InvalidateRequerySuggested();
             }
         }
         #endregion Binding
@@ -137,20 +142,34 @@ namespace Check.SPort.ViewModel
         #region Methods
         private void SearchPortCOM(object sender)
         {
-            var porteAttuali = SerialPorts.ToList();
-            SerialPorts = new ObservableCollection<string>(SerialPort.GetPortNames());
-            OnPropertyChanged(nameof(SerialPorts));
-            _notificationService.ShowMessage("Ricerca porte COM completata!", "Annulla", () =>
-            {
-                SerialPorts = new ObservableCollection<string>(porteAttuali);
-                OnPropertyChanged(nameof(SerialPorts));
-            });
+            var previousPorts = SerialPorts.ToList();
+            string selectedPort = SettingReg.SerialPortSettings.PortName;
+            UpdateSerialPorts(SerialPort.GetPortNames(), selectedPort);
+            _notificationService.ShowMessage(
+                SerialPorts.Count == 0 ? "Nessuna porta COM rilevata." : "Ricerca porte COM completata!",
+                "Annulla", () => UpdateSerialPorts(previousPorts, selectedPort));
         }
+
+        private void UpdateSerialPorts(IEnumerable<string> ports, string selectedPort)
+        {
+            SerialPorts = new ObservableCollection<string>(ports);
+            OnPropertyChanged(nameof(SerialPorts));
+            SettingReg.SerialPortSettings.PortName = SerialPorts.Contains(selectedPort) ? selectedPort : string.Empty;
+            CommandManager.InvalidateRequerySuggested();
+        }
+
+        private CommunicationConnectionType SelectedConnectionType => IsEthernet
+            ? CommunicationConnectionType.Ethernet
+            : IsSerial ? CommunicationConnectionType.Serial : CommunicationConnectionType.None;
 
         private void SaveSetting(object sender)
         {
-            SettingReg.IsSeriale = IsSerial;
-            SettingReg.IsEthernet = IsEthernet;
+            if (SettingReg.GetConnectionError(SelectedConnectionType, SelectedProtocolConnection) != null)
+            {
+                return;
+            }
+
+            SettingReg.ConnectionType = SelectedConnectionType;
             SettingReg.Protocollo = SelectedProtocolConnection;
             _notificationService.ShowMessage("Salvataggio impostazioni effettuato!");
         }

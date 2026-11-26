@@ -1,13 +1,14 @@
 using Check.SPort.Shared.Mvvm;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Collections.ObjectModel;
 using System.IO.Ports;
 using System.Linq;
 
 namespace Check.SPort.Domain.Models
 {
-    public class SerialPortParams : BaseViewModel
+    public class SerialPortParams : BaseViewModel, IDataErrorInfo
     {
         private int _baudRate;
         private Parity _parity;
@@ -22,7 +23,7 @@ namespace Check.SPort.Domain.Models
         {
             BaudRateList = new ObservableCollection<int>(GetBaudRates());
             Parities = new ObservableCollection<Parity>(Enum.GetValues(typeof(Parity)).Cast<Parity>());
-            StopBitsList = new ObservableCollection<StopBits>(Enum.GetValues(typeof(StopBits)).Cast<StopBits>());
+            StopBitsList = new ObservableCollection<StopBits>(Enum.GetValues<StopBits>().Where(value => value != StopBits.None));
             DataBitsList = new ObservableCollection<int>(GetDataBits());
             Handshakes = new ObservableCollection<Handshake>(Enum.GetValues(typeof(Handshake)).Cast<Handshake>());
             RefreshFormValues();
@@ -114,6 +115,13 @@ namespace Check.SPort.Domain.Models
         public ObservableCollection<int> DataBitsList { get; }
         public ObservableCollection<Handshake> Handshakes { get; }
 
+        public string Error => this[nameof(PortName)];
+
+        public string this[string propertyName] =>
+            propertyName == nameof(PortName) && string.IsNullOrWhiteSpace(PortName)
+                ? "Seleziona una porta COM."
+                : null;
+
         public void RefreshFormValues()
         {
             BaudRate = 9600;
@@ -127,6 +135,6 @@ namespace Check.SPort.Domain.Models
         }
 
         private static List<int> GetBaudRates() => [9600, 19200, 38400, 59600];
-        private static List<int> GetDataBits() => [7, 8, 9];
+        private static List<int> GetDataBits() => [7, 8];
     }
 }

@@ -1,11 +1,13 @@
 using Check.SPort.Shared.Mvvm;
+using System.ComponentModel;
+using System.Net;
 
 namespace Check.SPort.Domain.Models
 {
-    public class EthernetParams : BaseViewModel
+    public class EthernetParams : BaseViewModel, IDataErrorInfo
     {
         private string _ipAddress;
-        private int _port;
+        private string _portText;
 
         public EthernetParams()
         {
@@ -24,13 +26,29 @@ namespace Check.SPort.Domain.Models
 
         public int Port
         {
-            get => _port;
+            get => int.TryParse(PortText, out int port) ? port : 0;
+            set => PortText = value.ToString();
+        }
+
+        public string PortText
+        {
+            get => _portText;
             set
             {
-                _port = value;
+                _portText = value;
+                OnPropertyChanged(nameof(Port));
                 OnPropertyChanged();
             }
         }
+
+        public string Error => this[nameof(IpAddress)] ?? this[nameof(PortText)];
+
+        public string this[string propertyName] => propertyName switch
+        {
+            nameof(IpAddress) when !IPAddress.TryParse(IpAddress, out _) => "Inserisci un indirizzo IP valido.",
+            nameof(PortText) when Port is < 1 or > 65535 => "Inserisci una porta TCP da 1 a 65535.",
+            _ => null
+        };
 
         public void RefreshFormValues()
         {
