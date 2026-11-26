@@ -1,3 +1,4 @@
+using Check.SPort.Domain.Models;
 using Check.SPort.Infrastructure.Interfaces;
 using System;
 using System.Collections.Generic;
@@ -7,7 +8,7 @@ namespace Check.SPort.Infrastructure.Services
 {
     public class NullCommunicationClient : ICommunicationClient
     {
-        public event EventHandler<string> MessageReceived
+        public event EventHandler<CommunicationLogEntry> LogReceived
         {
             add { }
             remove { }

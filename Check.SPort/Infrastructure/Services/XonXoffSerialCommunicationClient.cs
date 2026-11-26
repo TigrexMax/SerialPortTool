@@ -17,7 +17,7 @@ namespace Check.SPort.Infrastructure.Services
             _settings = settings;
         }
 
-        public event EventHandler<string> MessageReceived;
+        public event EventHandler<CommunicationLogEntry> LogReceived;
 
         public bool IsConnected => _serialPort?.IsOpen == true;
 
@@ -41,6 +41,7 @@ namespace Check.SPort.Infrastructure.Services
             if (_serialPort?.IsOpen == true)
             {
                 _serialPort.Write("Y");
+                LogReceived?.Invoke(this, new(CommunicationLogLevel.Info, "Y", CommunicationDirection.Tx));
                 _serialPort.Close();
             }
 
@@ -53,6 +54,7 @@ namespace Check.SPort.Infrastructure.Services
             foreach (var command in commands)
             {
                 _serialPort.WriteLine(command);
+                LogReceived?.Invoke(this, new(CommunicationLogLevel.Info, command, CommunicationDirection.Tx));
             }
 
             return Task.FromResult<IReadOnlyList<string>>([]);
@@ -62,14 +64,14 @@ namespace Check.SPort.Infrastructure.Services
 
         private void SerialPort_ErrorReceived(object sender, SerialErrorReceivedEventArgs e)
         {
-            MessageReceived?.Invoke(this, $"Errore: {Enum.GetName(e.EventType)}, codice: {(int)e.EventType}");
+            LogReceived?.Invoke(this, new(CommunicationLogLevel.Error, $"Errore seriale: {e.EventType} ({(int)e.EventType})."));
         }
 
         private void SerialPort_DataReceived(object sender, SerialDataReceivedEventArgs e)
         {
             if (sender is SerialPort sp && sp.IsOpen)
             {
-                MessageReceived?.Invoke(this, $"Response: {sp.ReadExisting()}");
+                LogReceived?.Invoke(this, new(CommunicationLogLevel.Info, sp.ReadExisting(), CommunicationDirection.Rx));
             }
         }
 

@@ -2,10 +2,11 @@ using Check.SPort.Domain.Models;
 using Check.SPort.Infrastructure.Interfaces;
 using System;
 using System.Collections.Generic;
-using System.Linq;
+using System.IO;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace Check.SPort.Infrastructure.Services
@@ -14,6 +15,7 @@ namespace Check.SPort.Infrastructure.Services
     {
         private const string NakCode = "14";
         private const string XonCode = "11";
+        private static readonly TimeSpan NetworkTimeout = TimeSpan.FromSeconds(5);
 
         private readonly EthernetParams _settings;
         private TcpClient _tcpClient;
@@ -23,22 +25,27 @@ namespace Check.SPort.Infrastructure.Services
             _settings = settings;
         }
 
-        public event EventHandler<string> MessageReceived;
+        public event EventHandler<CommunicationLogEntry> LogReceived;
 
         public bool IsConnected => _tcpClient?.Connected == true;
 
-        public Task OpenAsync()
+        public async Task OpenAsync()
         {
             _tcpClient = new TcpClient();
-            _tcpClient.Connect(IPAddress.Parse(_settings.IpAddress), _settings.Port);
-            return Task.CompletedTask;
+            using var timeout = new CancellationTokenSource(NetworkTimeout);
+            try
+            {
+                await _tcpClient.ConnectAsync(IPAddress.Parse(_settings.IpAddress), _settings.Port, timeout.Token);
+            }
+            catch (OperationCanceledException) when (timeout.IsCancellationRequested)
+            {
+                throw new TimeoutException("Il dispositivo non ha risposto entro il tempo previsto.");
+            }
         }
 
         public Task CloseAsync()
         {
-            _tcpClient?.Close();
-            _tcpClient?.Dispose();
-            _tcpClient = null;
+            Dispose();
             return Task.CompletedTask;
         }
 
@@ -49,10 +56,17 @@ namespace Check.SPort.Infrastructure.Services
 
             foreach (var command in commands)
             {
+                if (command.Length == 0)
+                {
+                    continue;
+                }
+
                 byte[] buffer = Encoding.ASCII.GetBytes(command);
 
                 await SendCommandAsync(buffer, stream);
                 var responseBuffer = await ReceiveResponseAsync(stream);
+                string response = Encoding.ASCII.GetString(responseBuffer);
+                LogReceived?.Invoke(this, new(CommunicationLogLevel.Info, response, CommunicationDirection.Rx));
 
                 if (responseBuffer.Length > 3)
                 {
@@ -60,17 +74,17 @@ namespace Check.SPort.Infrastructure.Services
 
                     if (controlCode == NakCode)
                     {
-                        MessageReceived?.Invoke(this, "Errore ricevuto (NAK), in attesa di riprovare...");
+                        LogReceived?.Invoke(this, new(CommunicationLogLevel.Warn, "Ricevuto NAK. Invio nuovamente il comando."));
                         await Task.Delay(1000);
                         await SendCommandAsync(buffer, stream);
                     }
                     else if (controlCode == XonCode)
                     {
-                        MessageReceived?.Invoke(this, "Via libera ricevuta (Xon), posso continuare.");
+                        LogReceived?.Invoke(this, new(CommunicationLogLevel.Info, "Ricevuto XON."));
                     }
                 }
 
-                responses.Add(Encoding.ASCII.GetString(responseBuffer));
+                responses.Add(response);
             }
 
             return responses;
@@ -82,17 +96,33 @@ namespace Check.SPort.Infrastructure.Services
             _tcpClient = null;
         }
 
-        private static async Task SendCommandAsync(byte[] buffer, NetworkStream stream)
+        private async Task SendCommandAsync(byte[] buffer, NetworkStream stream)
         {
             await stream.WriteAsync(buffer);
             await stream.FlushAsync();
+            LogReceived?.Invoke(this, new(CommunicationLogLevel.Info, Encoding.ASCII.GetString(buffer), CommunicationDirection.Tx));
         }
 
-        private static async Task<byte[]> ReceiveResponseAsync(NetworkStream stream)
+        private async Task<byte[]> ReceiveResponseAsync(NetworkStream stream)
         {
             byte[] buffer = new byte[256];
-            int bytesRead = await stream.ReadAsync(buffer);
-            return [.. buffer.Take(bytesRead)];
+            using var timeout = new CancellationTokenSource(NetworkTimeout);
+            try
+            {
+                int bytesRead = await stream.ReadAsync(buffer, timeout.Token);
+                if (bytesRead == 0)
+                {
+                    Dispose();
+                    throw new IOException("Il dispositivo ha chiuso la connessione TCP.");
+                }
+
+                return buffer[..bytesRead];
+            }
+            catch (OperationCanceledException) when (timeout.IsCancellationRequested)
+            {
+                Dispose();
+                throw new TimeoutException("Nessuna risposta TCP entro 5 secondi. Connessione chiusa.");
+            }
         }
     }
 }

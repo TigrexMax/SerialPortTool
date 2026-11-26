@@ -386,11 +386,23 @@ Per aggiungere un nuovo protocollo, ad esempio Epson:
 
 L'architettura attuale e' pensata per evitare modifiche dirette alla ViewModel principale quando si introduce un nuovo protocollo.
 
+## Validazione e log di connessione
+
+In Settings, per Ethernet servono un indirizzo IP valido e una porta TCP da 1 a 65535.
+Per la connessione seriale, selezionare una porta COM rilevata. Il pulsante di ricerca
+aggiorna l’elenco. Gli errori di configurazione impediscono l’apertura della connessione.
+
+In Connection, il log mostra l’ora locale con millisecondi, il livello
+(`INFO`, `WARN`, `ERROR`) e la direzione dei messaggi di protocollo
+(`TX` per l’invio, `RX` per la ricezione). Il log raccoglie gli scambi
+successivi fino alla cancellazione manuale o all’uscita dalla schermata.
+Su XonXoff Ethernet l’apertura e ogni lettura hanno un timeout di 5 secondi.
+Un timeout in lettura chiude la connessione per evitare di associare una
+risposta tardiva al comando successivo.
+
 ## Note e limiti attuali
 
 - La configurazione e' in memoria: non viene ancora persistita su file o registro.
-- La validazione formale di IP, porta e porta COM e' ancora minimale.
-- Il response log non include ancora timestamp o livelli log.
 - La preview e' volutamente operativa e non fiscale: visualizza cio' che si puo' ricostruire dal payload.
 - Reparti, aliquote, descrizioni programmate, prezzi prefissati e regole firmware non vengono simulati.
 - La gestione Epson e altri protocolli e' prevista come estensione futura.

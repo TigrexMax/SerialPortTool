@@ -26,11 +26,7 @@ namespace Check.SPort.Infrastructure.Services
             };
         }
 
-        public event EventHandler<string> MessageReceived
-        {
-            add { }
-            remove { }
-        }
+        public event EventHandler<CommunicationLogEntry> LogReceived;
 
         public bool IsConnected => _customCommunication.SerialPortIsOpened || _customCommunication.EthernetPortIsOpened;
 
@@ -40,7 +36,19 @@ namespace Check.SPort.Infrastructure.Services
 
             if (result != 0)
             {
-                throw new InvalidOperationException(_settings.IsSeriale ? "Error opening serial port." : "Error opening connection lan.");
+                var status = (ErrorListEnum)result;
+                string message = $"CeFCom ha restituito {status} ({result}).";
+                if (IsTimeout(status))
+                {
+                    throw new TimeoutException(message);
+                }
+
+                throw new InvalidOperationException(status switch
+                {
+                    ErrorListEnum.SERIAL_PORT_ALREADY_OPENED => $"Porta COM già aperta. {message}",
+                    ErrorListEnum.DEVICE_NOT_PLUGGED => $"Dispositivo non collegato. {message}",
+                    _ => message
+                });
             }
 
             return Task.CompletedTask;
@@ -62,8 +70,17 @@ namespace Check.SPort.Infrastructure.Services
 
             foreach (var command in commands)
             {
+                LogReceived?.Invoke(this, new(CommunicationLogLevel.Info, command, CommunicationDirection.Tx));
                 int operation = _customCommunication.EseguiComando(command, out string commandResponse);
-                responses.Add($"{commandResponse} {(ErrorListEnum)operation}");
+                var status = (ErrorListEnum)operation;
+                string response = $"{commandResponse} {status}";
+                responses.Add(response);
+
+                var level = operation == 0 ? CommunicationLogLevel.Info
+                    : IsTimeout(status) ? CommunicationLogLevel.Warn : CommunicationLogLevel.Error;
+                CommunicationDirection? direction = operation == 0 || !string.IsNullOrEmpty(commandResponse)
+                    ? CommunicationDirection.Rx : null;
+                LogReceived?.Invoke(this, new(level, response, direction));
             }
 
             return Task.FromResult<IReadOnlyList<string>>(responses);
@@ -76,6 +93,9 @@ namespace Check.SPort.Infrastructure.Services
                 _customCommunication.CEFClose();
             }
         }
+
+        private static bool IsTimeout(ErrorListEnum status) => status is
+            ErrorListEnum.TIMEOUT or ErrorListEnum.NO_ANSWER_FROM_DEVICE;
 
         private int OpenSerial()
         {

@@ -6,7 +6,6 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Net.Sockets;
-using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Input;
 using AppUI = Check.SPort.App;
@@ -25,6 +24,8 @@ namespace Check.SPort.ViewModel
         private string _comandi;
         private string _responseComandi;
         private bool _isConnection;
+        private bool _operationInProgress;
+        private bool _disposed;
         private bool _activeFlipper;
         private int _badgeCount;
         #endregion Fields
@@ -48,11 +49,11 @@ namespace Check.SPort.ViewModel
             EthernetSettings = _settings.EthernetSettings;
             ReceiptPreview = new ReceiptPreviewViewModel(_receiptPreviewService);
 
-            OnOffCommand = new AsyncRelayCommand(_ => ToggleConnectionAsync(), _ => IsConnection || CanOpenConnection);
+            OnOffCommand = new AsyncRelayCommand(_ => ToggleConnectionAsync(), _ => !_operationInProgress && (IsConnection || CanOpenConnection));
             OpenCommand = new AsyncRelayCommand(_ => OpenConnectionAsync(), _ => CanOpenConnection);
-            CloseCommand = new AsyncRelayCommand(_ => CloseConnectionAsync(), _ => IsConnection);
-            SendCommand = new AsyncRelayCommand(_ => SendCommandForProtocolAsync(), _ => IsConnection && !string.IsNullOrWhiteSpace(Comandi));
-            FileCommand = new RelayCommand(_ => OpenFileForComandi(), _ => IsConnection);
+            CloseCommand = new AsyncRelayCommand(_ => CloseConnectionAsync(), _ => IsConnection && !_operationInProgress);
+            SendCommand = new AsyncRelayCommand(_ => SendCommandForProtocolAsync(), _ => IsConnection && !_operationInProgress && !string.IsNullOrWhiteSpace(Comandi));
+            FileCommand = new RelayCommand(_ => OpenFileForComandi(), _ => IsConnection && !_operationInProgress);
             ActiveFlipperCommand = new RelayCommand(_ => ActiveFlipper = !ActiveFlipper);
             ClearResponseCommand = new RelayCommand(_ => ResponseComandi = string.Empty);
 
@@ -142,7 +143,7 @@ namespace Check.SPort.ViewModel
             ? string.IsNullOrWhiteSpace(SerialPortSettings.PortName) ? "No COM selected" : SerialPortSettings.PortName
             : $"{EthernetSettings.IpAddress}:{EthernetSettings.Port}";
         public string ConnectionError => _settings.GetConnectionError(_settings.ConnectionType, _settings.Protocol);
-        private bool CanOpenConnection => !IsConnection && ConnectionError == null;
+        private bool CanOpenConnection => !IsConnection && !_operationInProgress && ConnectionError == null;
 
         public SerialPortParams SerialPortSettings { get; }
         public EthernetParams EthernetSettings { get; }
@@ -161,6 +162,7 @@ namespace Check.SPort.ViewModel
 
         public void Dispose()
         {
+            _disposed = true;
             _settings.PropertyChanged -= ConnectionSettingsChanged;
             SerialPortSettings.PropertyChanged -= ConnectionSettingsChanged;
             EthernetSettings.PropertyChanged -= ConnectionSettingsChanged;
@@ -186,21 +188,33 @@ namespace Check.SPort.ViewModel
                 return;
             }
 
+            SetOperationInProgress(true);
             try
             {
                 DisposeCommunicationClient();
                 _communicationClient = _communicationClientFactory.Create(_settings);
-                _communicationClient.MessageReceived += CommunicationClient_MessageReceived;
+                _communicationClient.LogReceived += CommunicationClient_LogReceived;
                 await _communicationClient.OpenAsync();
+                if (_disposed)
+                {
+                    return;
+                }
+
                 if (!_communicationClient.IsConnected)
                 {
                     throw new InvalidOperationException("Il client non ha aperto la connessione.");
                 }
 
                 IsConnection = true;
+                AppendLog(new(CommunicationLogLevel.Info, $"Connessione aperta con {EndpointName}."));
             }
             catch (Exception ex)
             {
+                if (_disposed)
+                {
+                    return;
+                }
+
                 IsConnection = false;
                 DisposeCommunicationClient();
                 string reason = ex switch
@@ -211,51 +225,81 @@ namespace Check.SPort.ViewModel
                     SocketException { SocketErrorCode: SocketError.TimedOut } or TimeoutException => "Il dispositivo non ha risposto entro il tempo previsto.",
                     _ => ex.Message
                 };
-                _notificationService.ShowMessage($"Apertura di {EndpointName} fallita: {reason}");
+                string message = $"Apertura di {EndpointName} fallita: {reason}";
+                AppendLog(new(CommunicationLogLevel.Error, message));
+                _notificationService.ShowMessage(message);
+            }
+            finally
+            {
+                SetOperationInProgress(false);
             }
         }
 
         private async Task CloseConnectionAsync()
         {
+            SetOperationInProgress(true);
             try
             {
                 if (_communicationClient != null)
                 {
                     await _communicationClient.CloseAsync();
+                    AppendLog(new(CommunicationLogLevel.Info, "Connessione chiusa."));
                 }
             }
             catch (Exception ex)
             {
-                _notificationService.ShowMessage($"Error closing connection for [{_settings.Protocol}]: {ex.Message}.");
+                if (_disposed)
+                {
+                    return;
+                }
+
+                string message = $"Chiusura della connessione fallita: {ex.Message}";
+                AppendLog(new(CommunicationLogLevel.Error, message));
+                _notificationService.ShowMessage(message);
             }
             finally
             {
                 IsConnection = false;
                 DisposeCommunicationClient();
+                SetOperationInProgress(false);
             }
         }
 
         private async Task SendCommandForProtocolAsync()
         {
-            ResponseComandi = string.Empty;
-
+            SetOperationInProgress(true);
             try
             {
-                var responses = await _communicationClient.SendAsync(GetCommands());
-
-                foreach (var response in responses)
-                {
-                    ScriviResponseBox(response);
-                }
+                await _communicationClient.SendAsync(GetCommands());
             }
             catch (Exception ex)
             {
-                _notificationService.ShowMessage($"Error connection for [{_settings.Protocol}]: {ex.Message}.");
+                if (_disposed)
+                {
+                    return;
+                }
+
+                var level = ex is TimeoutException ? CommunicationLogLevel.Warn : CommunicationLogLevel.Error;
+                string message = $"Invio o ricezione non riusciti: {ex.Message}";
+                AppendLog(new(level, message));
+                _notificationService.ShowMessage(message);
+                if (_communicationClient?.IsConnected != true)
+                {
+                    IsConnection = false;
+                    DisposeCommunicationClient();
+                }
             }
             finally
             {
                 Comandi = string.Empty;
+                SetOperationInProgress(false);
             }
+        }
+
+        private void SetOperationInProgress(bool isInProgress)
+        {
+            _operationInProgress = isInProgress;
+            CommandManager.InvalidateRequerySuggested();
         }
 
         private void OpenFileForComandi()
@@ -280,16 +324,30 @@ namespace Check.SPort.ViewModel
                 .Split('\n');
         }
 
-        private void ScriviResponseBox(string riga)
+        private void AppendLog(CommunicationLogEntry entry)
         {
-            StringBuilder sb = new(ResponseComandi);
-            sb.AppendLine(riga);
-            ResponseComandi = sb.ToString();
+            if (_disposed)
+            {
+                return;
+            }
+
+            string level = entry.Level.ToString().ToUpperInvariant();
+            string direction = entry.Direction is { } value ? $" {value.ToString().ToUpperInvariant()}" : string.Empty;
+            ResponseComandi += $"{entry.Timestamp:HH:mm:ss.fff} [{level}{direction}] {entry.Message}{Environment.NewLine}";
         }
 
-        private void CommunicationClient_MessageReceived(object sender, string message)
+        private void CommunicationClient_LogReceived(object sender, CommunicationLogEntry entry)
         {
-            AppUI.Current.Dispatcher.Invoke(() => _notificationService.ShowMessage(message));
+            var dispatcher = AppUI.Current.Dispatcher;
+            if (dispatcher.CheckAccess())
+            {
+                AppendLog(entry);
+            }
+            else
+            {
+                // Gli eventi seriali arrivano da un thread del driver, anche durante la chiusura.
+                _ = dispatcher.InvokeAsync(() => AppendLog(entry));
+            }
         }
 
         private void DisposeCommunicationClient()
@@ -299,7 +357,7 @@ namespace Check.SPort.ViewModel
                 return;
             }
 
-            _communicationClient.MessageReceived -= CommunicationClient_MessageReceived;
+            _communicationClient.LogReceived -= CommunicationClient_LogReceived;
             _communicationClient.Dispose();
             _communicationClient = null;
         }
